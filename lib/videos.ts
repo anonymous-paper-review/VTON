@@ -42,6 +42,11 @@ export type Video = {
   gen?: { src: string; seconds: number };
   /** gen이 있을 때 src를 이루는 구간들 */
   parts?: Part[];
+  /**
+   * 생성용 영상(gen)의 샷별 표정 연기(영어, gen 영상 기준 초). 엔진 프롬프트에 붙여 교체된 얼굴이 원래 배우의 연기를 따라 하게 한다.
+   * 트레일러 연기 지시문을 바탕으로 썼다. scripts/make-clips.py로 구간을 바꾸면 이 시간도 같이 고칠 것.
+   */
+  acting?: string;
   cast: CastMember[];
 };
 

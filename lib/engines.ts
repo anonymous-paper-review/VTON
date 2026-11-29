@@ -11,7 +11,21 @@ export type EngineKey = "minimax-h3" | "kling-o3" | "kling-o1" | "wan";
  * target: 바꿀 인물을 특정하는 말.
  * lineup: 화면 왼쪽부터 바꿀 인물까지의 인물별 참고 사진 (바꿀 인물은 셀카, 그 왼쪽 인물은 원본 얼굴).
  */
-type BuildArgs = { videoUrl: string; faceUrl: string; target: string; lineup: { target: string; imageUrl: string; swap: boolean; sheet?: boolean }[] };
+type BuildArgs = {
+  videoUrl: string;
+  faceUrl: string;
+  target: string;
+  lineup: { target: string; imageUrl: string; swap: boolean; sheet?: boolean }[];
+  /** 영상의 샷별 표정 연기 서술 (lib/videos.ts의 acting) */
+  acting?: string;
+};
+
+// 교체된 얼굴이 원래 배우의 표정 연기를 따라 하게 하는 문장. 2026-11-30 시험: 큰 웃음은 없어도 따라오지만,
+// 입 다문 은근한 미소처럼 미묘한 표정은 이 문장과 샷별 연기 서술을 넣어야 조금 더 살아남았다.
+const actingPrompt = (acting: string) =>
+  " Every replaced person must act exactly like the original actor: copy the facial performance frame by frame, with the same expression changes at the same moments " +
+  "(eyes crease first, then the mouth), the same mouth opening, laughs, blinks, head tilts and gaze direction. Do not freeze a face into one fixed expression. " +
+  acting;
 
 type Engine = {
   endpoint: string;
@@ -40,14 +54,14 @@ export const ENGINES: Record<EngineKey, Engine> = {
     multi: true,
     minSeconds: 5,
     maxSeconds: 30,
-    build: ({ videoUrl, lineup }) => ({
+    build: ({ videoUrl, lineup, acting }) => ({
       video_url: videoUrl,
       reference_image_urls: lineup.map((p) => p.imageUrl),
       resolution: "768P",
       prompt:
         lineup
           .map((p, i) => (p.swap ? `${p.target} becomes the person in photo ${i + 1}${p.sheet ? ` (photo ${i + 1} is a character sheet showing this one person from three angles)` : ""}` : `${p.target} stays the same person as in photo ${i + 1}`))
-          .join("; ") + ". Keep everything else unchanged.",
+          .join("; ") + ". Keep everything else unchanged." + (acting ? actingPrompt(acting) : ""),
     }),
   },
   "kling-o3": {

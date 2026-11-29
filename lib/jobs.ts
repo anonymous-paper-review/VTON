@@ -87,6 +87,8 @@ export async function submitJob(opts: {
   people: Person[];
   /** 결과를 원본과 이어 붙여야 하는 영상의 id (videoUrl이 얼굴 구간만 담은 생성용 영상일 때) */
   stitchVideoId?: string;
+  /** 샷별 표정 연기 서술. 시간이 videoUrl 기준이어야 한다 */
+  acting?: string;
   onStage?: (s: SubmitStage) => void;
 }): Promise<string> {
   const swaps = opts.people.filter((p): p is Extract<Person, { kind: "swap" }> => p.kind === "swap");
@@ -118,7 +120,7 @@ export async function submitJob(opts: {
   });
   const last = lineup[lineup.length - 1];
   const { request_id } = await fal.queue.submit(engine.endpoint, {
-    input: engine.build({ videoUrl: opts.videoUrl, faceUrl: last.imageUrl, target: last.target, lineup }),
+    input: engine.build({ videoUrl: opts.videoUrl, faceUrl: last.imageUrl, target: last.target, lineup, acting: opts.acting }),
     // 만든 영상 등 fal 저장소 파일을 24시간 뒤 자동 삭제한다 (동의 화면의 보유 기간과 맞춤).
     storageSettings: { expiresIn: "1d" },
   });

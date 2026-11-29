@@ -71,6 +71,8 @@ export async function POST(req: Request) {
           videoUrl: absoluteUrl(source?.src ?? video.src, origin),
           people,
           stitchVideoId: source ? video.id : undefined,
+          // 연기 서술의 시간은 생성용 영상 기준이라 생성용 영상을 보낼 때만 붙인다
+          acting: source ? video.acting : undefined,
           onStage: send,
         });
         send({ jobId });
