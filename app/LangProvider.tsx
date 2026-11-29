@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Globe, Tick } from "./icons";
+import { Chevron, Tick } from "./icons";
 import { DEFAULT_LANG, LANGS, detectLang, isRtl, translate, type Lang, type Localized, type MsgKey } from "@/lib/i18n";
 import { entrySource, track } from "@/lib/track";
 
@@ -60,7 +60,7 @@ export function LangSwitch() {
   return (
     <>
       <button className="lang-btn" aria-label={`${t("lang.title")}: ${cur.name}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        <Globe size={18} />{cur.code}
+        {cur.code}<Chevron size={16} />
       </button>
       {open && (
         <div className="sheet-dim" onClick={() => setOpen(false)}>
