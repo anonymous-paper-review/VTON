@@ -4,7 +4,7 @@ import type { MsgKey } from "@/lib/i18n";
 export default {
   "map.short": "แผนที่",
   "map.back": "ดูแผนที่",
-  "app.name": "ตัวเอกแห่งฮวาเก",
+  "app.name": "เรื่องราวฮาดง",
   "home.place": "ตลาดฮวาเก · ถนนซากุระ",
   "home.resume": "ดูต่อ",
   "lang.title": "ภาษา",
