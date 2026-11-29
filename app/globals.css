@@ -152,8 +152,11 @@ button.chip[aria-selected="true"], button.chip[aria-pressed="true"] { background
 .scene p { font: var(--label); color: var(--text-secondary); margin-top: var(--sp-1); }
 .scene .meta > svg { flex: none; color: var(--text-secondary); }
 
-/* 지도로 돌아가는 버튼: 홈 헤더 왼쪽. 협업사 지도 앱 헤더의 ← 와 같은 모양 (icon-btn) */
-.map-btn { color: var(--text-primary); }
+/* 지도로 돌아가는 버튼: 홈 헤더 왼쪽(← 자리가 비는 화면). 협업사 앱의 검정 「지도 보기」와 같은 결 */
+.map-btn {
+  justify-self: start; margin-inline-start: var(--sp-3); height: 32px; padding: 0 var(--sp-3); border-radius: var(--r-pill);
+  display: flex; align-items: center; gap: var(--sp-1); background: var(--grey-900); color: var(--text-inverse); font: 600 13px/20px var(--font); white-space: nowrap;
+}
 
 /* ── 진행 막대 · 칸 나눔 ───────────────────────────────────── */
 .steps { padding: var(--sp-4) var(--page-x) 0; }
