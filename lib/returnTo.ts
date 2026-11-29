@@ -12,14 +12,18 @@
 // 버튼을 누르면, 지도에서 이 탭으로 바로 들어온 경우엔 브라우저 "뒤로 가기"로 지도까지 되돌아간다
 // (지도가 보던 화면·스크롤·열어 둔 상태를 그대로 되살린다). 그럴 수 없으면 return 주소로 이동한다.
 
-const DEFAULT_MAP_URL = process.env.NEXT_PUBLIC_MAP_URL ?? "http://43.202.119.216/";
+// 지도 서버의 숫자 주소(43.202.119.216)는 https 인증서(*.traveljipsa.com)와 맞지 않아 브라우저가 경고 화면을 띄운다.
+// 같은 서버의 정식 주소 hadong.traveljipsa.com 은 정상이라, 기본 주소로 쓰고 숫자 주소로 받은 return 도 이 주소로 바꾼다.
+const MAP_IP = "43.202.119.216";
+const MAP_HOST = "hadong.traveljipsa.com";
+const DEFAULT_MAP_URL = process.env.NEXT_PUBLIC_MAP_URL ?? `https://${MAP_HOST}/`;
 
 const KEY = "vton.return";
 const LANDING_KEY = "vton.landing"; // 이 탭에서 지도에서 들어왔는지(sessionStorage)
 const TTL_MS = 24 * 60 * 60 * 1000;
 
 function allowedHosts(): string[] {
-  const hosts = [".traveljipsa.com", "43.202.119.216"];
+  const hosts = [".traveljipsa.com", MAP_IP];
   try { if (DEFAULT_MAP_URL) hosts.push(new URL(DEFAULT_MAP_URL).hostname); } catch {}
   for (const h of (process.env.NEXT_PUBLIC_RETURN_HOSTS ?? "").split(",")) if (h.trim()) hosts.push(h.trim().toLowerCase());
   return hosts;
@@ -37,6 +41,7 @@ function safe(u: string | null | undefined, partnerOnly = false): string | null 
     const url = new URL(u);
     if (url.protocol !== "https:" && url.protocol !== "http:") return null;
     if (partnerOnly && !hostAllowed(url.hostname)) return null;
+    if (url.hostname === MAP_IP) { url.protocol = "https:"; url.hostname = MAP_HOST; url.port = ""; }
     return url.href;
   } catch {
     return null;
@@ -78,7 +83,8 @@ export function readReturnUrl(): string | null {
   }
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "null") as { url: string; at: number } | null;
-    if (saved && Date.now() - saved.at < TTL_MS && safe(saved.url, true)) return saved.url;
+    const kept = saved && Date.now() - saved.at < TTL_MS ? safe(saved.url, true) : null;
+    if (kept) return kept;
   } catch {}
   const ref = safe(document.referrer);
   if (ref && new URL(ref).origin !== location.origin) return ref;
