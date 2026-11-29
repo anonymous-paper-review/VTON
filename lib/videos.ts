@@ -17,7 +17,8 @@ export type CastMember = {
 };
 
 /** 목록 탭(장소별). 하동 트레일러 4편에서 잘라 낸 클립을 장소별로 묶는다. 모두 가로 16:9. */
-export const GROUPS = ["simni", "market", "tea", "river"] as const;
+/** 탭 순서 = 화면에 보이는 순서 (오너 지정: 화개장터 > 섬진강 > 녹차밭 > 십리벚꽃길). */
+export const GROUPS = ["market", "river", "tea", "simni"] as const;
 export type Group = (typeof GROUPS)[number];
 
 /** 클립 프레임 속도. parts의 길이 단위(프레임)가 이 속도 기준이다 (scripts/make-clips.py). */

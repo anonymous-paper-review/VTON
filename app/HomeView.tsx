@@ -55,13 +55,13 @@ export function MapButton() {
 
 export default function HomeView({ videos }: { videos: Video[] }) {
   const { t, pick } = useLang();
-  const [tab, setTab] = useState<Group>("simni");
+  const [tab, setTab] = useState<Group>(GROUPS[0]);
   const shown = videos.filter((v) => v.group === tab);
   // 앱을 닫았다 다시 QR로 들어온 사람에게 만들던 영상을 바로 보여 준다
   const [mine, setMine] = useState<MyJob[]>([]);
   useEffect(() => { setMine(listJobs().slice(0, 3)); }, []);
   return (
-    <div className="page">
+    <div className="page home">
       <TopBar title={t("app.name")} left={<MapButton />} />
       <section className="hero">
         <div className="place"><Pin />{t("home.place")}</div>
@@ -81,7 +81,7 @@ export default function HomeView({ videos }: { videos: Video[] }) {
               return (
                 <Link key={j.jobId} className="card mine-card" href={`/v/${v.id}?job=${encodeURIComponent(j.jobId)}`} aria-label={`${pick(v.title)} · ${t("home.resume")}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {v.poster && <img src={v.poster} alt="" />}
+                  {(j.thumb ?? v.poster) && <img src={j.thumb ?? v.poster} alt="" />}
                   <span className="t">
                     <b>{pick(v.title)}</b>
                     <span className={j.resultUrl ? "chip done" : "chip"}>{t(j.resultUrl ? "home.ready" : "home.making")}</span>

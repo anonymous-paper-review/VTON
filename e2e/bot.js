@@ -75,7 +75,7 @@ async function fullFlow(browser, lang) {
   const tabs = page.locator('[role="tab"]');
   const counts = [];
   for (const i of [1, 2, 3, 0]) { await tabs.nth(i).click(); counts[i] = await page.locator(".scenes li").count(); }
-  if (counts.join() !== "2,3,2,3") note(false, `${lang} 탭`, `벚꽃·장터·녹차·섬진강=${counts.join()}`);
+  if (counts.join() !== "3,3,2,2") note(false, `${lang} 탭`, `장터·섬진강·녹차·벚꽃=${counts.join()}`);
   // 장면 → intro
   await page.locator(".scenes a").first().click();
   await page.waitForURL(/\/v\//);
