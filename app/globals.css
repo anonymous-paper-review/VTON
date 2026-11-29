@@ -305,3 +305,20 @@ button.chip[aria-selected="true"], button.chip[aria-pressed="true"] { background
 .pair-bar .th i { position: absolute; inset-inline-end: -3px; bottom: -3px; width: 16px; height: 16px; border-radius: 50%; background: var(--fill-brand); color: var(--text-inverse); display: grid; place-items: center; border: 2px solid var(--fill-page); }
 .pair-bar .th i svg { width: 10px; height: 10px; }
 .pair-bar b { font-weight: 600; color: var(--text-brand); margin-inline-end: var(--sp-1); }
+
+/* ── 넓은 화면(PC·태블릿 가로) ──────────────────────────────
+   협업사 지도 앱이 PC에서 화면 폭을 다 쓰므로, 오가도 이질감이 없게 우리도 헤더는 폭 전체, 내용은 넓게 쓴다.
+   모든 구역이 좌우 여백으로 --page-x 를 쓰므로 그 값만 키우면 내용이 가운데 일정 폭으로 모인다. 휴대폰은 그대로. */
+@media (min-width: 900px) {
+  .page { max-width: none; --page-x: max(32px, calc(50vw - 380px)); }      /* 만드는 흐름: 내용 760 */
+  .page.home { --page-x: max(32px, calc(50vw - 640px)); }                  /* 홈: 내용 1280 */
+  .home .hero { padding-block: 48px; }
+  .home .hero p { max-width: 48ch; }
+  .home .mine { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .home .scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); }
+  .home .scene { height: 100%; }
+  .frame video { max-height: 70svh; }
+}
+@media (min-width: 1200px) {
+  .home .scenes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

@@ -8,7 +8,7 @@ import { errKey } from "@/lib/i18n";
 import { NOOP_PSNR_DB, psnrAgainstSource } from "@/lib/frameCheck";
 import { goBackToMap, readReturnUrl } from "@/lib/returnTo";
 import { isGenerationOpen } from "@/lib/open";
-import { forgetJobsFor, latestJobFor, resumeUrl, saveJob } from "@/lib/myJobs";
+import { forgetJobsFor, latestJobFor, makeThumb, resumeUrl, saveJob } from "@/lib/myJobs";
 import { checkPhoto, preloadFaceCheck, type PhotoCheck } from "@/lib/faceCheck";
 import { track } from "@/lib/track";
 import { Frame, TopBar } from "../../HomeView";
@@ -120,7 +120,7 @@ export default function SwapFlow({ video, consent }: { video: Video; consent: Co
           jobId={jobId}
           startedAt={startedAt}
           setJobId={saveJobId}
-          onDone={(url, file) => { setResultUrl(url); setResultFile(file); if (jobId) saveJob({ jobId, videoId: video.id, resultUrl: url }); setStep("done"); }}
+          onDone={(url, file) => { setResultUrl(url); setResultFile(file); if (jobId) { saveJob({ jobId, videoId: video.id, resultUrl: url }); if (file) void makeThumb(file).then((thumb) => { if (thumb) saveJob({ jobId, videoId: video.id, thumb }); }); } setStep("done"); }}
           onRetry={reset}
         />
       )}
