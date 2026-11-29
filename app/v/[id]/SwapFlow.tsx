@@ -61,6 +61,7 @@ export default function SwapFlow({ video, consent }: { video: Video; consent: Co
   const [resultUrl, setResultUrl] = useState<string | null>(null);
   const [resultFile, setResultFile] = useState<File | null>(null);
   const [startedAt, setStartedAt] = useState<number | null>(null);
+  const mineRef = useRef(true);
 
   // 앱을 닫았다 다시 열어도 이어 보기: ?job= 링크가 먼저, 없으면 이 기기에서 이 장면으로 만든 마지막 작업
   useEffect(() => {
@@ -68,6 +69,8 @@ export default function SwapFlow({ video, consent }: { video: Video; consent: Co
     const saved = latestJobFor(video.id);
     const job = fromLink && fromLink !== saved?.jobId ? { jobId: fromLink, resultUrl: undefined, at: undefined } : saved;
     if (!job) return;
+    // 남이 보내 준 링크로 연 영상은 이 기기의 「내 영상」에 남기지 않는다 (이 기기에서 만든 것만 남긴다)
+    mineRef.current = job === saved;
     setJobId(job.jobId);
     if (job.at) setStartedAt(job.at);
     if (job.resultUrl) { setResultUrl(job.resultUrl); setStep("done"); }
@@ -80,6 +83,7 @@ export default function SwapFlow({ video, consent }: { video: Video; consent: Co
 
   const saveJobId = useCallback((id: string | null) => {
     setJobId(id);
+    if (id) mineRef.current = true;
     if (id) saveJob({ jobId: id, videoId: video.id });
   }, [video.id]);
 
@@ -120,7 +124,7 @@ export default function SwapFlow({ video, consent }: { video: Video; consent: Co
           jobId={jobId}
           startedAt={startedAt}
           setJobId={saveJobId}
-          onDone={(url, file) => { setResultUrl(url); setResultFile(file); if (jobId) { saveJob({ jobId, videoId: video.id, resultUrl: url }); if (file) void makeThumb(file).then((thumb) => { if (thumb) saveJob({ jobId, videoId: video.id, thumb }); }); } setStep("done"); }}
+          onDone={(url, file) => { setResultUrl(url); setResultFile(file); if (jobId && mineRef.current) { saveJob({ jobId, videoId: video.id, resultUrl: url }); if (file) void makeThumb(file).then((thumb) => { if (thumb) saveJob({ jobId, videoId: video.id, thumb }); }); } setStep("done"); }}
           onRetry={reset}
         />
       )}
