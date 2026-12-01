@@ -138,7 +138,7 @@ const dict = {
   "work.line3": { ko: "장터에서 카메라가 도는 중", zh: "摄影机正在市场里开拍", en: "Cameras rolling in the market", ja: "市場でカメラが回っています" },
   "work.line4": { ko: "마지막 컷을 편집하는 중", zh: "正在剪辑最后一幕", en: "Cutting the final take", ja: "最後のカットを編集中" },
   "work.slow": {
-    ko: "사람이 몰려 평소보다 오래 걸리고 있어요. 앱을 닫아도 계속 만들어져요.",
+    ko: "사람이 몰려 평소보다 오래 걸리고 있어요. 웹을 닫아도 계속 만들어져요.",
     zh: "目前排队人数较多，比平时慢一些。关闭页面也会继续生成。",
     en: "It's busier than usual, so this is taking longer. It keeps going even if you close this page.",
     ja: "混み合っていて、いつもより時間がかかっています。ページを閉じても制作は続きます。",
@@ -147,7 +147,7 @@ const dict = {
   "work.again.btn": { ko: "같은 사진으로 다시 만들기", zh: "用同一张照片重新生成", en: "Try again with the same photo", ja: "同じ写真でもう一度作る" },
   "work.wait": { ko: "보통 3~6분 걸려요.", zh: "通常需要3~6分钟。", en: "Usually takes 3–6 minutes.", ja: "通常3〜6分かかります。" },
   "work.bg": {
-    ko: "앱을 닫아도 영상은 계속 만들어져요. 이 페이지를 다시 열면 이어서 볼 수 있어요.",
+    ko: "웹을 닫아도 영상은 계속 만들어져요. 이 페이지를 다시 열면 이어서 볼 수 있어요.",
     zh: "关闭页面后视频也会继续生成。重新打开此页面即可继续查看。",
     en: "Your video keeps rendering even if you close this page. Open it again to pick up where you left off.",
     ja: "ページを閉じても映像の制作は続きます。もう一度開けば続きから見られます。",
