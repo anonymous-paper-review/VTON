@@ -41,18 +41,28 @@ export async function recordEvent(out: Record<string, unknown>) {
 type Count = { n: number; u: number };
 export type Stats = {
   totals: Record<string, Count>;
-  daily: { d: string; visit: number; view: number; attempt: number; submitted: number; generated: number; saved: number }[];
-  byVideo: { video: string; view: number; attempt: number; submitted: number }[];
+  daily: { d: string; visit: number; visitN?: number; view: number; viewN?: number; attempt: number; submitted: number; generated: number; generatedN?: number; saved: number }[];
+  byVideo: { video: string; view: number; viewN?: number; attempt: number; submitted: number; generatedN?: number }[];
   byLang: Record<string, number>;
   byEnv: Record<string, number>;
   bySrc: Record<string, number>;
+  /** 한국 시간 시(0~23)별 진입 횟수 */
+  byHour?: Record<string, number>;
+  /** 실패 원인별 횟수 (failed + submit_failed) */
+  byFail?: Record<string, number>;
+  /** 저장·공유 방식별 횟수 */
+  bySave?: Record<string, number>;
+  /** 평균 생성 시간(초) */
+  genSec?: number | null;
+  /** 커플(둘 다 바꾸기)을 시도한 사용자 */
+  couple?: number;
   returning: number;
   first: string | null;
 };
 
 /** 기간(서울 날짜, 양끝 포함) 통계. 비밀번호가 틀리면 "denied". */
 export async function readStats(token: string, from: string, to: string): Promise<Stats | "denied" | "error"> {
-  if (!statsEnabled) return "error";
+  if (!statsEnabled) return process.env.VTON_MOCK === "1" && token ? (await import("./statsMock")).mockStats(from, to) : "error";
   try {
     const r = await rpc("vton_stats", { p_token: token, p_from: from, p_to: to });
     if (r.status === 401 || r.status === 403) return "denied";
