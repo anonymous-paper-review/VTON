@@ -208,7 +208,8 @@ button.chip[aria-selected="true"], button.chip[aria-pressed="true"] { background
 .screen .notice { margin-top: var(--sp-6); }
 
 /* ── 카메라 (헤더 아래를 꽉 채운다) ──────────────────────────── */
-.cam-screen { position: fixed; top: calc(var(--h-header) + var(--safe-t)); left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; background: var(--grey-900); display: flex; flex-direction: column; }
+.cam-screen { position: fixed; top: calc(var(--h-header) + var(--safe-t)); left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; background: var(--grey-900); display: flex; flex-direction: column;
+  --page-x: 16px; /* 넓은 화면의 .page 여백(50vw 기준)이 560px 상자 안까지 내려와 글자가 한 줄에 한 자씩 깨지던 것 막기 */ }
 .cam { position: relative; flex: 1; overflow: hidden; }
 .cam video, .cam img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cam video.mirror { transform: scaleX(-1); }
