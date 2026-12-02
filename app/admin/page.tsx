@@ -36,7 +36,9 @@ const LANG: Record<string, string> = { ko: "한국어", en: "영어", zh: "중�
 const OS: Record<string, string> = { ios: "iPhone", android: "안드로이드", other: "PC·기타" };
 const APP: Record<string, string> = { kakao: "카카오톡", naver: "네이버", meta: "인스타·페북", line: "라인", wechat: "위챗" };
 const PLACE: Record<Group, string> = { market: "화개장터", river: "섬진강", tea: "녹차밭", simni: "십리벚꽃길" };
-const FAIL: Record<string, string> = { network: "사용자 인터넷 끊김", safety: "사진 안전 검사 걸림", generic: "기타 일시 오류", timeout: "시간 초과", closed: "오픈 전 시도", photo: "사진 문제" };
+const FAIL: Record<string, string> = { network: "사용자 인터넷 끊김", safety: "사진 안전 검사 걸림", generic: "기타 일시 오류", timeout: "시간 초과", closed: "오픈 전 시도", photo: "사진 문제", selfie: "셀카 없음·잘못됨", consent: "동의 누락", length: "사진 용량 초과", config: "서버 설정 오류", video: "영상 정보 오류", role: "역할 선택 오류" };
+// 사용자 쪽 원인(사용자 인터넷, 사용자가 올린 사진·입력 문제, 오픈 전 시도). 그 밖(서버 오류·시간 초과 등)은 서비스 쪽 원인으로 센다.
+const USER_SIDE = new Set(["network", "safety", "photo", "selfie", "consent", "length", "closed", "role"]);
 const SAVE: Record<string, string> = { share: "공유하기(카톡·SNS 등)", download: "기기에 저장", tab: "새 창으로 열기" };
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
@@ -74,6 +76,12 @@ function Dashboard({ s, from, to, today }: { s: Stats; from: string; to: string;
   const u = (e: string) => s.totals[e]?.u ?? 0;
   const n = (e: string) => s.totals[e]?.n ?? 0;
   const failN = n("failed") + n("submit_failed");
+  const failRows = Object.entries(s.byFail ?? {}).sort((a, b) => b[1] - a[1]);
+  const userFail = failRows.filter(([k]) => USER_SIDE.has(k));
+  const svcFail = failRows.filter(([k]) => !USER_SIDE.has(k));
+  const userFailN = userFail.reduce((a, [, v]) => a + v, 0);
+  const svcFailN = failN - userFailN;
+  const failText = (rows: [string, number][]) => (rows.length ? rows.map(([k, v]) => `${FAIL[k] ?? k} ${v}`).join(" · ") : "없음");
   const mapShare = pct(Math.min(s.bySrc.map ?? 0, u("visit")), u("visit"));
   const daysAgo = (k: number) => ymd(new Date(Date.now() - k * 86400_000));
   const quick = (label: string, f: string) => <a className="chip" data-on={from === f && to === today ? "1" : undefined} href={`?from=${f}&to=${today}`}>{label}</a>;
@@ -125,7 +133,7 @@ function Dashboard({ s, from, to, today }: { s: Stats; from: string; to: string;
         <Kpi label="AI 주인공 영상 완성" value={n("generated")} unit="편" sub={`${u("generated")}명이 받음`} />
         <Kpi label="체험 전환율" value={u("visit") ? Math.round((u("generated") / u("visit")) * 100) : 0} unit="%" sub="진입 → 영상 완성 (사용자 기준)" />
         <Kpi label="지도 앱 연계 유입" value={parseInt(mapShare) || 0} unit="%" sub={`AI 관광집사에서 넘어온 사용자 ${s.bySrc.map ?? 0}명`} />
-        <Kpi label="평균 생성 시간" value={s.genSec ? Math.floor(s.genSec / 60) : 0} unit={`분 ${s.genSec ? s.genSec % 60 : 0}초`} sub={`생성 성공률 ${pct(n("generated"), n("generated") + failN)}`} />
+        <Kpi label="평균 생성 시간" value={s.genSec ? Math.floor(s.genSec / 60) : 0} unit={`분 ${s.genSec ? s.genSec % 60 : 0}초`} sub={`생성 성공률 ${pct(n("generated"), n("generated") + failN)} · 서비스 기준 ${pct(n("generated"), n("generated") + svcFailN)}`} />
       </section>
 
       <Card title="이용 단계별 사용자" sub="진입한 사람 중 몇 명이 다음 단계로 갔는지">
@@ -181,7 +189,9 @@ function Dashboard({ s, from, to, today }: { s: Stats; from: string; to: string;
             <tbody>
               <tr><td>AI 영상 생성 성공</td><td>{n("generated")}편 / 요청 {n("generated") + failN}건 ({pct(n("generated"), n("generated") + failN)})</td></tr>
               <tr><td>평균 생성 시간</td><td>{s.genSec ? `${Math.floor(s.genSec / 60)}분 ${s.genSec % 60}초` : "-"}</td></tr>
-              <tr><td>실패 내역</td><td>{failN === 0 ? "없음" : Object.entries(s.byFail ?? {}).map(([k, v]) => `${FAIL[k] ?? k} ${v}`).join(" · ")}</td></tr>
+              <tr><td>서비스 기준 성공률<div className="small">사용자 쪽 원인 실패를 뺀 것</div></td><td>{pct(n("generated"), n("generated") + svcFailN)} ({n("generated")}편 / {n("generated") + svcFailN}건)</td></tr>
+              <tr><td>실패: 서비스 쪽 원인<div className="small">서버 오류·시간 초과 등</div></td><td>{svcFailN}건{svcFailN ? ` (${failText(svcFail)})` : ""}</td></tr>
+              <tr><td>실패: 사용자 쪽 원인<div className="small">사용자 인터넷·사진 문제 등</div></td><td>{userFailN}건{userFailN ? ` (${failText(userFail)})` : ""}</td></tr>
               <tr><td>공유·저장 방식</td><td>{sum(s.bySave) === 0 ? "-" : Object.entries(s.bySave ?? {}).map(([k, v]) => `${SAVE[k] ?? k} ${v}회`).join(" · ")}</td></tr>
               <tr><td>커플(둘 다 주인공) 시도</td><td>{s.couple ?? 0}명</td></tr>
               <tr><td>다시 찾은 사용자</td><td>{s.returning}명 ({pct(s.returning, u("visit"))}, 이틀 이상 방문)</td></tr>
@@ -341,7 +351,7 @@ const CSS = `
 .adm .tbl td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--grey-100);white-space:nowrap}
 .adm .tbl th:first-child,.adm .tbl td:first-child{text-align:left}
 .adm .tbl.kv td{white-space:normal}
-.adm .tbl.kv td:first-child{color:var(--grey-600);width:40%}
+.adm .tbl.kv td:first-child{color:var(--grey-600);width:40%}\n.adm .tbl.kv .small{font-size:12px;color:var(--grey-500);font-weight:400}
 .adm .tbl.kv td:last-child{text-align:left;font-weight:600}
 .adm .empty{color:var(--grey-500);font-size:14px}
 .adm .out{margin-top:24px}
