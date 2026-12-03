@@ -2,7 +2,7 @@
 import type { MsgKey } from "@/lib/i18n";
 
 export default {
-  "map.short": "地圖",
+  "map.short": "返回",
   "map.back": "查看地圖",
   "app.name": "河東故事",
   "home.place": "花開市場 · 十里櫻花路",

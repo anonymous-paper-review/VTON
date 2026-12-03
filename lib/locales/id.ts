@@ -2,7 +2,7 @@
 import type { MsgKey } from "@/lib/i18n";
 
 export default {
-  "map.short": "Peta",
+  "map.short": "Kembali",
   "map.back": "Lihat peta",
   "app.name": "Kisah Hadong",
   "home.place": "Pasar Hwagae · Jalan Sakura",

@@ -2,7 +2,7 @@
 import type { MsgKey } from "@/lib/i18n";
 
 export default {
-  "map.short": "Bản đồ",
+  "map.short": "Quay lại",
   "map.back": "Xem bản đồ",
   "app.name": "Câu chuyện Hadong",
   "home.place": "Chợ Hwagae · Đường hoa anh đào",

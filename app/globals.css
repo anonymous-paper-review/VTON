@@ -43,7 +43,7 @@ h1, h2, h3, p { margin: 0; }
 /* ── 헤더 · 56 · ← + 가운데 제목 + 언어 ───────────────────── */
 .top {
   position: sticky; top: 0; z-index: 40;
-  display: grid; grid-template-columns: minmax(76px, 1fr) minmax(0, auto) minmax(76px, 1fr); align-items: center;
+  display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); column-gap: var(--sp-2); align-items: center;
   height: calc(var(--h-header) + var(--safe-t)); padding: var(--safe-t) var(--sp-1) 0;
   background: var(--fill-page); border-bottom: 1px solid var(--border-weak);
 }
