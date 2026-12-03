@@ -2,7 +2,7 @@
 import type { MsgKey } from "@/lib/i18n";
 
 export default {
-  "map.short": "الخريطة",
+  "map.short": "رجوع",
   "map.back": "عرض الخريطة",
   "app.name": "قصة هادونغ",
   "home.place": "سوق هواغيه · طريق أزهار الكرز",

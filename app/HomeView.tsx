@@ -50,7 +50,7 @@ export function MapButton() {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => { setUrl(readReturnUrl()); }, []);
   if (!url) return null;
-  return <a className="map-btn" href={url} onClick={(e) => goBackToMap(e, url)} aria-label={t("map.back")}><Compass size={16} />{t("map.short")}</a>;
+  return <a className="map-btn" href={url} onClick={(e) => goBackToMap(e, url)} aria-label={t("map.short")}><Compass size={16} />{t("map.short")}</a>;
 }
 
 export default function HomeView({ videos }: { videos: Video[] }) {

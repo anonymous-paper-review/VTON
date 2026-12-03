@@ -2,7 +2,7 @@
 import type { MsgKey } from "@/lib/i18n";
 
 export default {
-  "map.short": "Mapa",
+  "map.short": "Volver",
   "map.back": "Ver mapa",
   "app.name": "Historias de Hadong",
   "home.place": "Mercado de Hwagae · Camino de los cerezos",
