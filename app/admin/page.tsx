@@ -89,14 +89,15 @@ function Dashboard({ s, from, to, today }: { s: Stats; from: string; to: string;
   const quick = (label: string, f: string) => <a className="chip" data-on={from === f && to === today ? "1" : undefined} href={`?from=${f}&to=${today}`}>{label}</a>;
   const dayUsers = s.daily.reduce((a, d) => a + d.visit, 0);
 
-  const funnel: [string, string, number, number][] = [
+  // 시도부터는 사람 수만 보인다 (오너 2026-12-04: 한 사람이 여러 번 해도 1명). 진입·재생만 횟수를 같이 보인다.
+  const funnel: [string, string, number, number | null][] = [
     ["앱 진입", "QR·지도 앱으로 서비스에 들어옴", u("visit"), n("visit")],
     ["장면 영상 재생", "홈 목록·장면 화면에서 하동 장면 영상이 자동 재생됨", u("view"), n("view")],
-    ["「주인공 되기」 시도", "내 얼굴로 바꾸기를 누름", u("attempt"), n("attempt")],
-    ["개인정보 동의", "", u("consented"), n("consented")],
-    ["셀카 접수", s.pending?.length ? `AI 생성 요청 · 결과 기록 없음 ${s.pending.length}편` : "AI 생성 요청", u("submitted"), n("submitted")],
-    ["AI 영상 완성", "내가 주인공인 영상이 만들어짐 (작업 1건 = 1편)", u("generated"), n("generated")],
-    ["공유·저장", "", u("saved"), n("saved")],
+    ["「주인공 되기」 시도", "내 얼굴로 바꾸기를 누름", u("attempt"), null],
+    ["개인정보 동의", "", u("consented"), null],
+    ["셀카 접수", s.pending?.length ? `AI 생성 요청 · 결과 기록 없음 ${s.pending.length}편` : "AI 생성 요청", u("submitted"), null],
+    ["AI 영상 완성", "내가 주인공인 영상이 만들어짐", u("generated"), null],
+    ["공유·저장", "", u("saved"), null],
   ];
 
   const places = new Map<Group, { view: number; viewN: number; attempt: number; gen: number }>();
@@ -140,10 +141,10 @@ function Dashboard({ s, from, to, today }: { s: Stats; from: string; to: string;
       <Card title="이용 단계별 사용자" sub="진입한 사람 중 몇 명이 다음 단계로 갔는지">
         <div className="funnel">
           {funnel.map(([label, note, users, times]) => (
-            <div key={label} className="frow" title={`${label}: ${users}명, ${times}회`}>
+            <div key={label} className="frow" title={`${label}: ${users}명${times != null ? `, ${times}회` : ""}`}>
               <div className="flabel">{label}{note && <small>{note}</small>}</div>
               <div className="track"><div className="fill" style={{ width: `${u("visit") ? (users / u("visit")) * 100 : 0}%` }} /></div>
-              <div className="fnum"><b>{users}명</b><small>{times}회 · {pct(users, u("visit"))}</small></div>
+              <div className="fnum"><b>{users}명</b><small>{times != null && `${times}회 · `}{pct(users, u("visit"))}</small></div>
             </div>
           ))}
         </div>
