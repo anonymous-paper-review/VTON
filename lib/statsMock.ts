@@ -5,7 +5,7 @@ export function mockStats(from: string, to: string): Stats {
   const days: string[] = [];
   for (let d = new Date(from + "T00:00:00Z"); d <= new Date(to + "T00:00:00Z") && days.length < 31; d = new Date(d.getTime() + 86400_000)) days.push(d.toISOString().slice(0, 10));
   return {
-    totals: { visit: { n: 90, u: 27 }, view: { n: 86, u: 24 }, attempt: { n: 37, u: 20 }, consented: { n: 27, u: 19 }, submitted: { n: 17, u: 13 }, generated: { n: 16, u: 12 }, downloaded: { n: 15, u: 11 }, saved: { n: 11, u: 4 }, failed: { n: 1, u: 1 }, submit_failed: { n: 3, u: 3 } },
+    totals: { visit: { n: 90, u: 27 }, view: { n: 171, u: 27 }, attempt: { n: 37, u: 20 }, consented: { n: 27, u: 19 }, submitted: { n: 16, u: 12 }, generated: { n: 16, u: 12 }, downloaded: { n: 15, u: 11 }, saved: { n: 11, u: 4 }, failed: { n: 1, u: 1 }, submit_failed: { n: 3, u: 3 } },
     daily: days.map((d, i) => ({ d, visit: [13, 12, 5][i % 3], visitN: [44, 33, 13][i % 3], view: [9, 11, 4][i % 3], viewN: [34, 35, 17][i % 3], attempt: [8, 9, 3][i % 3], submitted: [6, 5, 2][i % 3], generated: [5, 5, 2][i % 3], generatedN: [5, 9, 2][i % 3], saved: [1, 3, 0][i % 3] })),
     byVideo: [
       { video: "market-1", view: 16, viewN: 32, attempt: 11, submitted: 6, generatedN: 6 },
@@ -25,5 +25,6 @@ export function mockStats(from: string, to: string): Stats {
     couple: 5,
     returning: 4,
     first: "2026-11-22T08:28:46Z",
+    pending: [],
   };
 }
