@@ -39,7 +39,6 @@ const PLACE: Record<Group, string> = { market: "화개장터", river: "섬진강
 const FAIL: Record<string, string> = { network: "사용자 인터넷 끊김", safety: "사진 안전 검사 걸림", generic: "기타 일시 오류", timeout: "시간 초과", closed: "오픈 전 시도", photo: "사진 문제", selfie: "셀카 없음·잘못됨", consent: "동의 누락", length: "사진 용량 초과", config: "서버 설정 오류", video: "영상 정보 오류", role: "역할 선택 오류" };
 // 사용자 쪽 원인(사용자 인터넷, 사용자가 올린 사진·입력 문제, 오픈 전 시도). 그 밖(서버 오류·시간 초과 등)은 서비스 쪽 원인으로 센다.
 const USER_SIDE = new Set(["network", "safety", "photo", "selfie", "consent", "length", "closed", "role"]);
-const SAVE: Record<string, string> = { share: "공유하기(카톡·SNS 등)", download: "기기에 저장", tab: "새 창으로 열기" };
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
   const sp = await searchParams;
@@ -72,7 +71,6 @@ function Login({ wrong }: { wrong: boolean }) {
 }
 
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "-");
-const sum = (o: Record<string, number> | undefined) => Object.values(o ?? {}).reduce((a, b) => a + b, 0);
 
 function Dashboard({ s, from, to, today }: { s: Stats; from: string; to: string; today: string }) {
   const u = (e: string) => s.totals[e]?.u ?? 0;
@@ -97,7 +95,6 @@ function Dashboard({ s, from, to, today }: { s: Stats; from: string; to: string;
     ["개인정보 동의", "", u("consented"), null],
     ["셀카 접수", s.pending?.length ? `AI 생성 요청 · 결과 기록 없음 ${s.pending.length}편` : "AI 생성 요청", u("submitted"), null],
     ["AI 영상 완성", "내가 주인공인 영상이 만들어짐", u("generated"), null],
-    ["공유·저장", "", u("saved"), null],
   ];
 
   const places = new Map<Group, { view: number; viewN: number; attempt: number; gen: number }>();
@@ -111,9 +108,9 @@ function Dashboard({ s, from, to, today }: { s: Stats; from: string; to: string;
   const placeRows = [...places.entries()].sort((a, b) => b[1].viewN - a[1].viewN);
 
   const csv = [
-    ["날짜", "진입 사용자", "진입 횟수", "영상 재생 사용자", "영상 재생 횟수", "생성 시도 사용자", "셀카 접수 사용자", "완성 사용자", "완성 영상(편)", "공유·저장 사용자"].join(","),
-    ...s.daily.map((d) => [d.d, d.visit, d.visitN ?? "", d.view, d.viewN ?? "", d.attempt, d.submitted, d.generated, d.generatedN ?? "", d.saved].join(",")),
-    ["기간 합계(서로 다른 사용자)", u("visit"), n("visit"), u("view"), n("view"), u("attempt"), u("submitted"), u("generated"), n("generated"), u("saved")].join(","),
+    ["날짜", "진입 사용자", "진입 횟수", "영상 재생 사용자", "영상 재생 횟수", "생성 시도 사용자", "셀카 접수 사용자", "완성 사용자", "완성 영상(편)"].join(","),
+    ...s.daily.map((d) => [d.d, d.visit, d.visitN ?? "", d.view, d.viewN ?? "", d.attempt, d.submitted, d.generated, d.generatedN ?? ""].join(",")),
+    ["기간 합계(서로 다른 사용자)", u("visit"), n("visit"), u("view"), n("view"), u("attempt"), u("submitted"), u("generated"), n("generated")].join(","),
   ].join("\n");
   const href = "data:text/csv;charset=utf-8," + encodeURIComponent("﻿" + csv);
 
@@ -131,8 +128,8 @@ function Dashboard({ s, from, to, today }: { s: Stats; from: string; to: string;
       <p className="note">집계 기간 {from} ~ {to} · 정식 오픈 {KPI_START}부터 집계 · 사용자 수는 서로 다른 기기 수(익명, 개인정보 미수집)</p>
 
       <section className="kpis">
+        <Kpi wide label="하동 장면 영상 재생" value={n("view")} unit="회" sub={`${u("view")}명이 재생 (홈·장면 자동 재생)`} />
         <Kpi label="이용자 수" value={u("visit")} unit="명" sub={`진입 ${n("visit").toLocaleString()}회 · 일별 연인원 ${dayUsers}명`} />
-        <Kpi label="하동 장면 영상 재생" value={n("view")} unit="회" sub={`${u("view")}명이 재생 (홈·장면 자동 재생)`} />
         <Kpi label="AI 주인공 영상 완성" value={n("generated")} unit="편" sub={`${u("generated")}명의 영상`} />
         <Kpi label="지도 앱 연계 유입" value={parseInt(mapShare) || 0} unit="%" sub={`AI 관광집사에서 넘어온 사용자 ${s.bySrc.map ?? 0}명`} />
         <Kpi label="평균 생성 시간" value={s.genSec ? Math.floor(s.genSec / 60) : 0} unit={`분 ${s.genSec ? s.genSec % 60 : 0}초`} sub={`생성 성공률 ${pct(n("generated"), n("generated") + failN)} · 서비스 기준 ${pct(n("generated"), n("generated") + svcFailN)}`} />
@@ -153,10 +150,10 @@ function Dashboard({ s, from, to, today }: { s: Stats; from: string; to: string;
       <Card title="날짜별 이용 추이" sub="막대 = 그날 들어온 사용자, 숫자 = 진입 횟수" action={<a className="text-btn" href={href} download={`하동스토리-화개장터-운영통계-${from}_${to}.csv`}>엑셀(CSV) 받기</a>}>
         <Columns data={s.daily.map((d) => ({ k: d.d.slice(5).replace("-", "/"), v: d.visit, tip: `${d.d} · 사용자 ${d.visit}명 · 진입 ${d.visitN ?? "-"}회 · 완성 ${d.generatedN ?? d.generated}편`, label: String(d.visitN ?? d.visit) }))} />
         <table className="tbl">
-          <thead><tr><th>날짜</th><th>진입(명/회)</th><th>재생(명/회)</th><th>시도</th><th>셀카</th><th>완성(명/편)</th><th>공유</th></tr></thead>
+          <thead><tr><th>날짜</th><th>진입(명/회)</th><th>재생(명/회)</th><th>시도</th><th>셀카</th><th>완성(명/편)</th></tr></thead>
           <tbody>
             {s.daily.length === 0 && <tr><td colSpan={7}>기록 없음</td></tr>}
-            {s.daily.map((d) => <tr key={d.d}><td>{d.d}</td><td>{d.visit} / {d.visitN ?? "-"}</td><td>{d.view} / {d.viewN ?? "-"}</td><td>{d.attempt}</td><td>{d.submitted}</td><td>{d.generated} / {d.generatedN ?? "-"}</td><td>{d.saved}</td></tr>)}
+            {s.daily.map((d) => <tr key={d.d}><td>{d.d}</td><td>{d.visit} / {d.visitN ?? "-"}</td><td>{d.view} / {d.viewN ?? "-"}</td><td>{d.attempt}</td><td>{d.submitted}</td><td>{d.generated} / {d.generatedN ?? "-"}</td></tr>)}
           </tbody>
         </table>
       </Card>
@@ -194,7 +191,6 @@ function Dashboard({ s, from, to, today }: { s: Stats; from: string; to: string;
               <tr><td>서비스 기준 성공률<div className="small">사용자 쪽 원인 실패를 뺀 것</div></td><td>{pct(n("generated"), n("generated") + svcFailN)} ({n("generated")}편 / {n("generated") + svcFailN}건)</td></tr>
               <tr><td>실패: 서비스 쪽 원인<div className="small">서버 오류·시간 초과 등</div></td><td>{svcFailN}건{svcFailN ? ` (${failText(svcFail)})` : ""}</td></tr>
               <tr><td>실패: 사용자 쪽 원인<div className="small">사용자 인터넷·사진 문제 등</div></td><td>{userFailN}건{userFailN ? ` (${failText(userFail)})` : ""}</td></tr>
-              <tr><td>공유·저장 방식</td><td>{sum(s.bySave) === 0 ? "-" : Object.entries(s.bySave ?? {}).map(([k, v]) => `${SAVE[k] ?? k} ${v}회`).join(" · ")}</td></tr>
               <tr><td>커플(둘 다 주인공) 시도</td><td>{s.couple ?? 0}명</td></tr>
               <tr><td>다시 찾은 사용자</td><td>{s.returning}명 ({pct(s.returning, u("visit"))}, 이틀 이상 방문)</td></tr>
               <tr><td>지원 언어</td><td>10개 (한·영·중 간체·중 번체·일·베·태·인니·스페인·아랍)</td></tr>
@@ -225,9 +221,9 @@ function envRows(o: Record<string, number>) {
   return rows;
 }
 
-function Kpi({ label, value, unit, sub }: { label: string; value: number; unit: string; sub: string }) {
+function Kpi({ label, value, unit, sub, wide }: { label: string; value: number; unit: string; sub: string; wide?: boolean }) {
   return (
-    <div className="kpi">
+    <div className={wide ? "kpi wide" : "kpi"}>
       <div className="kl">{label}</div>
       <div className="kv"><b>{value.toLocaleString()}</b><span>{unit}</span></div>
       <div className="ks">{sub}</div>
@@ -312,13 +308,14 @@ const CSS = `
 .adm .card header .text-btn{width:auto;margin:0;white-space:nowrap;text-decoration:underline}
 .adm .out .text-btn{width:auto}
 .adm .note{font-size:13px;color:var(--grey-500);margin:10px 0 18px}
-.adm .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.adm .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
 .adm .kpi{border-radius:16px;padding:16px 16px 14px;background:var(--grey-50);border:1px solid var(--grey-100)}
 .adm .kpi .kl{font-size:13px;font-weight:600;color:var(--grey-600)}
 .adm .kpi .kv{margin:6px 0 4px;display:flex;align-items:baseline;gap:3px}
 .adm .kpi .kv b{font-size:34px;font-weight:800;color:var(--green);letter-spacing:-.02em;line-height:1.1}
 .adm .kpi .kv span{font-size:15px;font-weight:600;color:var(--grey-600)}
 .adm .kpi .ks{font-size:12px;color:var(--grey-500);line-height:1.4}
+.adm .kpi.wide{grid-column:span 2}
 .adm .card{border:1px solid var(--grey-100);border-radius:16px;padding:18px 20px;margin-bottom:16px;background:var(--grey-0);min-width:0}
 .adm .card header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
 .adm .card h3{font-size:17px;font-weight:700;margin:0}
