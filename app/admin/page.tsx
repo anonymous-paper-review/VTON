@@ -132,7 +132,7 @@ function Dashboard({ s, from, to, today }: { s: Stats; from: string; to: string;
         <Kpi label="이용자 수" value={u("visit")} unit="명" sub={`진입 ${n("visit").toLocaleString()}회 · 일별 연인원 ${dayUsers}명`} />
         <Kpi label="AI 주인공 영상 완성" value={n("generated")} unit="편" sub={`${u("generated")}명의 영상`} />
         <Kpi label="지도 앱 연계 유입" value={parseInt(mapShare) || 0} unit="%" sub={`AI 관광집사에서 넘어온 사용자 ${s.bySrc.map ?? 0}명`} />
-        <Kpi label="평균 생성 시간" value={s.genSec ? Math.floor(s.genSec / 60) : 0} unit={`분 ${s.genSec ? s.genSec % 60 : 0}초`} sub={`생성 성공률 ${pct(n("generated"), n("generated") + failN)} · 서비스 기준 ${pct(n("generated"), n("generated") + svcFailN)}`} />
+        <Kpi label="평균 생성 시간" value={s.genSec ? Math.floor(s.genSec / 60) : 0} unit={`분 ${s.genSec ? s.genSec % 60 : 0}초`} sub={`서비스 성공률 ${pct(n("generated"), n("generated") + svcFailN)}`} />
       </section>
 
       <Card title="이용 단계별 사용자" sub="진입한 사람 중 몇 명이 다음 단계로 갔는지">
@@ -186,9 +186,8 @@ function Dashboard({ s, from, to, today }: { s: Stats; from: string; to: string;
         <Card title="운영 품질">
           <table className="tbl kv">
             <tbody>
-              <tr><td>AI 영상 생성 성공</td><td>{n("generated")}편 / 요청 {n("generated") + failN}건 ({pct(n("generated"), n("generated") + failN)})</td></tr>
               <tr><td>평균 생성 시간</td><td>{s.genSec ? `${Math.floor(s.genSec / 60)}분 ${s.genSec % 60}초` : "-"}</td></tr>
-              <tr><td>서비스 기준 성공률<div className="small">사용자 쪽 원인 실패를 뺀 것</div></td><td>{pct(n("generated"), n("generated") + svcFailN)} ({n("generated")}편 / {n("generated") + svcFailN}건)</td></tr>
+              <tr><td>서비스 성공률<div className="small">서버 쪽 원인 기준 (사용자 인터넷·사진 문제 제외)</div></td><td>{pct(n("generated"), n("generated") + svcFailN)} ({n("generated")}편 / {n("generated") + svcFailN}건)</td></tr>
               <tr><td>실패: 서비스 쪽 원인<div className="small">서버 오류·시간 초과 등</div></td><td>{svcFailN}건{svcFailN ? ` (${failText(svcFail)})` : ""}</td></tr>
               <tr><td>실패: 사용자 쪽 원인<div className="small">사용자 인터넷·사진 문제 등</div></td><td>{userFailN}건{userFailN ? ` (${failText(userFail)})` : ""}</td></tr>
               <tr><td>커플(둘 다 주인공) 시도</td><td>{s.couple ?? 0}명</td></tr>
