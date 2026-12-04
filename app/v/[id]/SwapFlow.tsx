@@ -346,16 +346,17 @@ function SelfieStep({ onDone, top, title, useLabel = "selfie.use" }: { onDone: (
         ) : (
           <>
             <video ref={videoRef} className="mirror" playsInline muted autoPlay />
-            <div className="ring" aria-hidden />
+            {!camFailed && <div className="ring" aria-hidden />}
           </>
         )}
         {!shot && (
           <div className="cam-copy">
-            <h2>{title ?? t("selfie.title")}</h2>
+            {/* 카메라가 안 열리면 원이 없으니 "얼굴을 원 안에"는 빼고, 사진 고를 때도 쓸모 있는 팁만 남긴다 */}
+            {(title || !camFailed) && <h2>{title ?? t("selfie.title")}</h2>}
             <p>{t("selfie.tip")}</p>
           </div>
         )}
-        {!shot && (camFailed || error) && <p className="cam-err">{t(error ?? "selfie.noCam")}</p>}
+        {!shot && (camFailed || error) && <p className={camFailed ? "cam-err" : "cam-err low"}>{t(error ?? "selfie.noCam")}</p>}
       </div>
 
       {shot ? (
