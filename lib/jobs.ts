@@ -152,6 +152,12 @@ export async function jobSource(id: string): Promise<{ resultUrl: string; video:
   return s.state === "done" && s.stitch ? { resultUrl: s.videoUrl, video: s.stitch } : null;
 }
 
+/** 통계 맞추기용: 끝난 작업이면 완성/실패, 아직이거나 확인 못 하면 null. 상태 조회만 하므로 요금은 들지 않는다. */
+export async function jobOutcome(id: string): Promise<{ ok: boolean } | null> {
+  const s = await rawStatus(id);
+  return s.state === "done" ? { ok: true } : s.state === "failed" ? { ok: false } : null;
+}
+
 type RawStatus = Exclude<JobStatus, { state: "done" }> | { state: "done"; videoUrl: string; stitch?: Video };
 
 async function rawStatus(id: string): Promise<RawStatus> {

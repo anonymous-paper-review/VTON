@@ -58,7 +58,29 @@ export type Stats = {
   couple?: number;
   returning: number;
   first: string | null;
+  /** 셀카는 접수됐는데 완성·실패 기록이 없는 작업 (사용자가 기다리다 앱을 닫음). settlePending 이 fal 상태로 채운다. */
+  pending?: { job: string; device: string | null; video: string | null }[];
 };
+
+/**
+ * 완성·실패 기록이 없는 작업을 fal에 물어 기록을 채운다.
+ * 완성 기록은 화면이 결과를 받을 때 남기므로, 만드는 동안 앱을 닫은 사람은 영상이 만들어져도 「완성」에 빠졌다.
+ * fal에서 완성된 작업만, 그 작업을 맡긴 기기(device)로 남기고, 서버가 채운 것임을 via: "server" 로 표시한다. 채운 게 있으면 true.
+ */
+export async function settlePending(pending: Stats["pending"]): Promise<boolean> {
+  if (!statsEnabled || !pending?.length) return false;
+  const { jobOutcome } = await import("./jobs");
+  const done = await Promise.all(
+    pending.slice(0, 30).map(async (p) => {
+      // 완성만 채운다. 실패는 오래된 작업이 fal에서 지워진 것과 구분이 안 돼 기록하지 않는다(접수만 된 채로 남는다).
+      const o = await jobOutcome(p.job).catch(() => null);
+      if (!o?.ok) return false;
+      await recordEvent({ e: "generated", job: p.job, device: p.device ?? undefined, video: p.video ?? undefined, via: "server" });
+      return true;
+    }),
+  );
+  return done.some(Boolean);
+}
 
 /** 기간(서울 날짜, 양끝 포함) 통계. 비밀번호가 틀리면 "denied". */
 export async function readStats(token: string, from: string, to: string): Promise<Stats | "denied" | "error"> {

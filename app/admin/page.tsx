@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { findVideo, type Group } from "@/lib/videos";
-import { readStats, statsEnabled, type Stats } from "@/lib/stats";
+import { readStats, settlePending, statsEnabled, type Stats } from "@/lib/stats";
 
 // 운영 대시보드 (관광공사 성과 보고용). 앱 어디에도 링크가 없고 주소(/admin)를 직접 넣어 들어온다.
 // 로그인: 아이디 + 비밀번호. DB(vton_admin)에는 "아이디:비밀번호"의 sha256 해시만 있다.
@@ -49,7 +49,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const to = atLeast(isDate(sp.to) ? sp.to! : today);
 
   if (!statsEnabled && process.env.VTON_MOCK !== "1") return <Shell><p>통계 DB 연결 설정(VTON_STATS_URL, VTON_STATS_KEY)이 없는 배포입니다. 운영 주소에서 열어 주세요.</p></Shell>;
-  const stats = key ? await readStats(key, from, to) : "denied";
+  let stats = key ? await readStats(key, from, to) : "denied";
+  // 만드는 동안 앱을 닫아 완성 기록이 없는 작업을 fal 상태로 채우고 다시 읽는다 (셀카 접수 ↔ 완성이 맞도록)
+  if (typeof stats === "object" && key && (await settlePending(stats.pending))) stats = await readStats(key, from, to);
   if (stats === "denied") return <Login wrong={!!key} />;
   if (stats === "error") return <Shell><p>통계를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</p></Shell>;
   return <Dashboard s={stats} from={from} to={to} today={today} />;
@@ -89,11 +91,11 @@ function Dashboard({ s, from, to, today }: { s: Stats; from: string; to: string;
 
   const funnel: [string, string, number, number][] = [
     ["앱 진입", "QR·지도 앱으로 서비스에 들어옴", u("visit"), n("visit")],
-    ["장면 영상 재생", "하동 장면을 골라 영상을 봄", u("view"), n("view")],
+    ["장면 영상 재생", "홈 목록·장면 화면에서 하동 장면 영상이 자동 재생됨", u("view"), n("view")],
     ["「주인공 되기」 시도", "내 얼굴로 바꾸기를 누름", u("attempt"), n("attempt")],
     ["개인정보 동의", "", u("consented"), n("consented")],
-    ["셀카 접수", "AI 생성 요청", u("submitted"), n("submitted")],
-    ["AI 영상 완성", "내가 주인공인 영상을 받음", u("generated"), n("generated")],
+    ["셀카 접수", s.pending?.length ? `AI 생성 요청 · 결과 기록 없음 ${s.pending.length}편` : "AI 생성 요청", u("submitted"), n("submitted")],
+    ["AI 영상 완성", "내가 주인공인 영상이 만들어짐 (작업 1건 = 1편)", u("generated"), n("generated")],
     ["공유·저장", "", u("saved"), n("saved")],
   ];
 
@@ -129,8 +131,8 @@ function Dashboard({ s, from, to, today }: { s: Stats; from: string; to: string;
 
       <section className="kpis">
         <Kpi label="이용자 수" value={u("visit")} unit="명" sub={`진입 ${n("visit").toLocaleString()}회 · 일별 연인원 ${dayUsers}명`} />
-        <Kpi label="하동 장면 영상 재생" value={n("view")} unit="회" sub={`${u("view")}명이 재생`} />
-        <Kpi label="AI 주인공 영상 완성" value={n("generated")} unit="편" sub={`${u("generated")}명이 받음`} />
+        <Kpi label="하동 장면 영상 재생" value={n("view")} unit="회" sub={`${u("view")}명이 재생 (홈·장면 자동 재생)`} />
+        <Kpi label="AI 주인공 영상 완성" value={n("generated")} unit="편" sub={`${u("generated")}명의 영상`} />
         <Kpi label="체험 전환율" value={u("visit") ? Math.round((u("generated") / u("visit")) * 100) : 0} unit="%" sub="진입 → 영상 완성 (사용자 기준)" />
         <Kpi label="지도 앱 연계 유입" value={parseInt(mapShare) || 0} unit="%" sub={`AI 관광집사에서 넘어온 사용자 ${s.bySrc.map ?? 0}명`} />
         <Kpi label="평균 생성 시간" value={s.genSec ? Math.floor(s.genSec / 60) : 0} unit={`분 ${s.genSec ? s.genSec % 60 : 0}초`} sub={`생성 성공률 ${pct(n("generated"), n("generated") + failN)} · 서비스 기준 ${pct(n("generated"), n("generated") + svcFailN)}`} />
@@ -160,7 +162,7 @@ function Dashboard({ s, from, to, today }: { s: Stats; from: string; to: string;
       </Card>
 
       <div className="two">
-        <Card title="장소별 관심도" sub="하동 장소별 영상 재생과 주인공 체험">
+        <Card title="장소별 관심도" sub="장면을 눌러 열어 본 횟수와 주인공 체험 (홈 목록 자동 재생은 빼고)">
           <table className="tbl">
             <thead><tr><th>장소</th><th>재생(회)</th><th>재생 사용자</th><th>체험 시도</th><th>완성(편)</th></tr></thead>
             <tbody>
@@ -169,7 +171,7 @@ function Dashboard({ s, from, to, today }: { s: Stats; from: string; to: string;
             </tbody>
           </table>
         </Card>
-        <Card title="장면별 순위" sub="재생 횟수 순">
+        <Card title="장면별 순위" sub="장면을 눌러 열어 본 횟수 순">
           <Bars rows={s.byVideo.slice(0, 10).map((v) => { const f = findVideo(v.video); return { k: f ? `${PLACE[f.group]} · ${f.title.ko}` : v.video, v: v.viewN ?? v.view, tip: `재생 ${v.viewN ?? v.view}회(${v.view}명) · 시도 ${v.attempt}명 · 완성 ${v.generatedN ?? 0}편` }; })} unit="회" />
         </Card>
       </div>
