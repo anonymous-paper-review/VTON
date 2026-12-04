@@ -133,7 +133,6 @@ function Dashboard({ s, from, to, today }: { s: Stats; from: string; to: string;
         <Kpi label="이용자 수" value={u("visit")} unit="명" sub={`진입 ${n("visit").toLocaleString()}회 · 일별 연인원 ${dayUsers}명`} />
         <Kpi label="하동 장면 영상 재생" value={n("view")} unit="회" sub={`${u("view")}명이 재생 (홈·장면 자동 재생)`} />
         <Kpi label="AI 주인공 영상 완성" value={n("generated")} unit="편" sub={`${u("generated")}명의 영상`} />
-        <Kpi label="체험 전환율" value={u("visit") ? Math.round((u("generated") / u("visit")) * 100) : 0} unit="%" sub="진입 → 영상 완성 (사용자 기준)" />
         <Kpi label="지도 앱 연계 유입" value={parseInt(mapShare) || 0} unit="%" sub={`AI 관광집사에서 넘어온 사용자 ${s.bySrc.map ?? 0}명`} />
         <Kpi label="평균 생성 시간" value={s.genSec ? Math.floor(s.genSec / 60) : 0} unit={`분 ${s.genSec ? s.genSec % 60 : 0}초`} sub={`생성 성공률 ${pct(n("generated"), n("generated") + failN)} · 서비스 기준 ${pct(n("generated"), n("generated") + svcFailN)}`} />
       </section>
@@ -312,7 +311,7 @@ const CSS = `
 .adm .card header .text-btn{width:auto;margin:0;white-space:nowrap;text-decoration:underline}
 .adm .out .text-btn{width:auto}
 .adm .note{font-size:13px;color:var(--grey-500);margin:10px 0 18px}
-.adm .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
+.adm .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
 .adm .kpi{border-radius:16px;padding:16px 16px 14px;background:var(--grey-50);border:1px solid var(--grey-100)}
 .adm .kpi .kl{font-size:13px;font-weight:600;color:var(--grey-600)}
 .adm .kpi .kv{margin:6px 0 4px;display:flex;align-items:baseline;gap:3px}
