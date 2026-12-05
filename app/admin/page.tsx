@@ -31,7 +31,7 @@ async function logout() {
   redirect("/admin");
 }
 
-const SRC: Record<string, string> = { direct: "QR 스캔·주소 입력", map: "AI 관광집사(지도) 연계", link: "다른 사이트 링크" };
+const SRC: Record<string, string> = { direct: "주소 직접 입력", map: "AI 관광집사(지도) 연계", link: "다른 사이트 링크" };
 const LANG: Record<string, string> = { ko: "한국어", en: "영어", zh: "중국어(간체)", "zh-Hant": "중국어(번체)", ja: "일본어", vi: "베트남어", th: "태국어", id: "인도네시아어", es: "스페인어", ar: "아랍어" };
 const OS: Record<string, string> = { ios: "iPhone", android: "안드로이드", other: "PC·기타" };
 const APP: Record<string, string> = { kakao: "카카오톡", naver: "네이버", meta: "인스타·페북", line: "라인", wechat: "위챗" };
@@ -89,7 +89,7 @@ function Dashboard({ s, from, to, today }: { s: Stats; from: string; to: string;
 
   // 시도부터는 사람 수만 보인다 (오너 2026-12-04: 한 사람이 여러 번 해도 1명). 진입·재생만 횟수를 같이 보인다.
   const funnel: [string, string, number, number | null][] = [
-    ["앱 진입", "QR·지도 앱으로 서비스에 들어옴", u("visit"), n("visit")],
+    ["앱 진입", "지도 앱 등으로 서비스에 들어옴", u("visit"), n("visit")],
     ["장면 영상 재생", "홈 목록·장면 화면에서 하동 장면 영상이 자동 재생됨", u("view"), n("view")],
     ["「주인공 되기」 시도", "내 얼굴로 바꾸기를 누름", u("attempt"), null],
     ["개인정보 동의", "", u("consented"), null],
