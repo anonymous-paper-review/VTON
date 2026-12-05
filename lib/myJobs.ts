@@ -1,5 +1,5 @@
 // 이 기기에서 만든 영상 목록 (브라우저 localStorage).
-// 영상 생성은 fal 큐에서 3~6분 걸리고 앱을 닫아도 계속되므로, job id를 남겨 두면 다시 열었을 때 이어서 보여 줄 수 있다.
+// 영상 생성은 fal 큐에서 약 2분 걸리고 앱을 닫아도 계속되므로, job id를 남겨 두면 다시 열었을 때 이어서 보여 줄 수 있다.
 
 export type MyJob = { jobId: string; videoId: string; at: number; resultUrl?: string; /** 완성 영상의 한 장면(작은 JPEG data URL). 목록에서 원본 배우 사진 대신 내 영상을 보여 준다. */ thumb?: string };
 

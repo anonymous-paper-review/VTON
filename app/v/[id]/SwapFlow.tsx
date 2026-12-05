@@ -21,11 +21,11 @@ type Step = "intro" | "consent" | "selfie" | "working" | "done";
 type Status = { state: "queued"; position?: number } | { state: "running" } | { state: "done"; videoUrl: string } | { state: "failed"; code: string };
 
 const POLL_MS = 4000;
-// 보통 3~6분. 그보다 길면 대기열이 밀린 것이라 안내를 바꾼다.
+// 보통 2~3분(운영 실측 가운데 약 2분 30초). 그보다 길면 대기열이 밀린 것이라 안내를 바꾼다.
 // 한 작업이 10분이 지나도 아직 대기열이면 포기하고 대기열에서 뺀다 (시작 전이라 요금 없음).
-// 이미 만들기 시작한 작업은 취소해도 요금이 나가고 보통 4~5분이면 끝나므로 15분까지는 기다린다.
+// 이미 만들기 시작한 작업은 취소해도 요금이 나가고 보통 2분이면 끝나므로 15분까지는 기다린다.
 // 시간은 작업마다 따로 잰다: 무변화·오류 자동 재시도로 새 작업을 맡기면 다시 10분을 준다.
-const SLOW_S = 6 * 60;
+const SLOW_S = 4 * 60;
 const GIVE_UP_QUEUED_S = 10 * 60;
 const GIVE_UP_RUNNING_S = 15 * 60;
 // 다시 찍을 필요 없이 같은 사진으로 다시 해 볼 만한 실패 (서버 오류·혼잡·시간 초과)
