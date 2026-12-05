@@ -40,6 +40,10 @@ const FETCH_STALL_MS = 20_000;
 const STITCH_WAIT_MS = 70_000;
 // 2단계 막대를 채우는 기준: 운영 실측 생성 시간(2026-11-30~12-04, 가운데 약 115초, 5.5~9초 장면)
 const TYPICAL_RUN_S = 130;
+function makeBar(runS: number): number {
+  if (runS <= TYPICAL_RUN_S) return (runS / TYPICAL_RUN_S) * 90;
+  return 90 + 8 * (1 - Math.exp(-(runS - TYPICAL_RUN_S) / 90));
+}
 const HEAD: Record<Exclude<Step, "intro">, MsgKey> = { consent: "consent.head", selfie: "selfie.head", working: "work.head", done: "done.head" };
 const LINES: MsgKey[] = ["work.line1", "work.line2", "work.line3", "work.line4"];
 /** 둘이 함께 바꾸기(커플)를 고른 경우의 role 값 (app/api/jobs/route.ts) */
@@ -752,8 +756,9 @@ function WorkingStep({ videoId, videoSrc, fit, role, consentVersion, agreed, sel
       detail: phase === "queue" ? (pos ? fill(t("stage.queued"), { n: pos }) : t("stage.next"))
         : phase === "make" ? fill(t("stage.making"), { t: clock(runS) })
         : phase === "fetch" ? t("stage.made") : undefined,
-      // 남은 시간을 알 수 없어 보통 걸리는 시간(약 4분 30초)에 맞춰 채우고 95%에서 멈춘다
-      bar: phase === "make" ? Math.min(95, (runS / TYPICAL_RUN_S) * 100) : undefined,
+      // 남은 시간을 알 수 없어 보통 걸리는 시간(약 2분)에 맞춰 90%까지 채우고,
+      // 그 뒤로는 멈춘 것처럼 보이지 않게 98%를 향해 천천히 계속 움직인다
+      bar: phase === "make" ? makeBar(runS) : undefined,
     },
     {
       key: "stage.fetch",
