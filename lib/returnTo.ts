@@ -50,14 +50,14 @@ function safe(u: string | null | undefined, partnerOnly = false): string | null 
 
 /**
  * ?return= 값을 꺼낸다. 협업사가 인코딩을 빠뜨려 `?return=https://x/a?b=1&c=2#h` 처럼 넘겨도
- * 뒤의 &c=2 와 #h 가 우리 주소 쪽으로 떨어져 나가지 않게, return= 뒤를 통째로 주소로 본다(우리 파라미터 lang·job은 제외).
+ * 뒤의 &c=2 와 #h 가 우리 주소 쪽으로 떨어져 나가지 않게, return= 뒤를 통째로 주소로 본다(우리 파라미터 lang·job과 지도 앱이 끝에 붙이는 lan은 제외).
  */
 function givenReturn(): string | null {
   const m = location.search.match(/[?&](?:return|back)=(.*)$/);
   if (!m) return null;
   if (/^https?%3A/i.test(m[1])) return new URLSearchParams(location.search).get("return") ?? new URLSearchParams(location.search).get("back"); // 제대로 인코딩됨
   // 인코딩 안 됨: return= 뒤 전부(우리 파라미터 제외) + 우리 주소로 떨어진 # 까지 붙여 원래 주소를 되살린다
-  const rest = m[1].split("&").filter((p) => !/^(lang|job)=/.test(p)).join("&");
+  const rest = m[1].split("&").filter((p) => !/^(lang|lan|job)=/.test(p)).join("&");
   return decodeURI(rest) + location.hash;
 }
 
