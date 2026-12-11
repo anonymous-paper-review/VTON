@@ -49,6 +49,26 @@ export function detectLang(navs: readonly string[] | undefined): Lang {
   return DEFAULT_LANG;
 }
 
+const isLang = (v: string | null | undefined): v is Lang => !!v && LANGS.some((l) => l.id === v);
+
+/**
+ * 앱을 열 때 첫 언어.
+ * 하동 관광 앱(AI 지도)은 우리를 열 때 사용자가 고른 언어를 ?lan=en|ja|zh 로 붙이고, 한국어면 lan을 빼고 보낸다(2026-12-11 연동 가이드).
+ * 그래서 지도에서 온 경우엔 lan을 저장된 언어보다 앞세우고, lan이 없으면 한국어로 연다.
+ * 지도를 거치지 않은 직접 접속·QR·다른 링크는 지금처럼 고른 언어 > 휴대폰 언어 순서를 따른다.
+ */
+export function pickStartLang(o: {
+  lan: string | null; lang: string | null; fromMap: boolean; tab: string | null; saved: string | null; device: readonly string[];
+}): Lang {
+  if (isLang(o.tab)) return o.tab; // 같은 탭 새로고침·뒤로 가기: 쓰던 언어 그대로
+  const lan = o.lan ? matchLang(o.lan.trim()) : null; // zh = 중국어 간체. ko·zh-TW 등도 받아 준다
+  if (lan) return lan;
+  if (isLang(o.lang)) return o.lang;
+  if (o.fromMap) return DEFAULT_LANG;
+  if (isLang(o.saved)) return o.saved;
+  return detectLang(o.device);
+}
+
 const dict = {
   "map.short": { ko: "뒤로가기", zh: "返回", en: "Back", ja: "戻る" },
   "map.back": { ko: "지도 보기", zh: "查看地图", en: "View Map", ja: "地図を見る" },

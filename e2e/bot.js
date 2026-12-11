@@ -1,5 +1,5 @@
 // VTON 웹앱 점검 봇. VTON_MOCK=1 로 띄운 로컬 서버(BASE)에 대고 전체 흐름과 실패 경로를 돈다.
-// 실행: VTON_MOCK=1 NEXT_PUBLIC_GENERATION_OPEN=1 npm run build && VTON_MOCK=1 npx next start -p 3100 그다음 npm run bot [flow|fail|resume|return|photo|progress|selfie|couple]
+// 실행: VTON_MOCK=1 NEXT_PUBLIC_GENERATION_OPEN=1 npm run build && VTON_MOCK=1 npx next start -p 3100 그다음 npm run bot [flow|lan|fail|resume|return|photo|progress|selfie|couple]
 // 생성 잠금 확인: NEXT_PUBLIC_GENERATION_OPEN=0 으로 빌드·실행한 서버에 npm run bot closed (오픈 시각 2026-11-30 KST 전이면 값 없이도 잠김)
 // Playwright가 깔린 환경(클라우드 세션 등)에서 돈다. 스크린샷은 e2e/shots/
 const { chromium } = require("playwright");
@@ -678,12 +678,69 @@ async function langPaths(browser) {
   await c2.close();
 }
 
+// 하동 관광 앱(AI 지도) ?lan= 연동 (2026-12-11 가이드 6절 확인표 + 앱 안 이동·새로고침)
+async function lanPaths(browser) {
+  const MAP = "https://hadong.traveljipsa.com/?poi=12";
+  const fromMap = (lan) => `${BASE}/?return=${encodeURIComponent(MAP)}${lan ? `&lan=${lan}` : ""}`;
+  const langOf = (p) => p.evaluate(() => document.documentElement.lang);
+  // 영어 휴대폰에서 지도로 들어오는 경우 — 기기 언어가 아니라 lan을 따라야 한다
+  const ctx = await newCtx(browser, { locale: "en-US" });
+  await ctx.addInitScript(() => { Object.defineProperty(navigator, "languages", { get: () => ["en-US", "en"] }); });
+  for (const [lan, want, label] of [[null, "ko", "한국어(붙이지 않음)"], ["en", "en", "영어 lan=en"], ["ja", "ja", "일본어 lan=ja"], ["zh", "zh", "중국어 lan=zh(간체)"], [null, "ko", "영어로 연 뒤 다시 lan 없이 → 한국어"]]) {
+    const p = await ctx.newPage(); // 지도 앱은 우리를 새 탭으로 연다
+    await p.goto(fromMap(lan));
+    await p.waitForTimeout(400);
+    const got = await langOf(p);
+    note(got === want, `지도 lan 확인표: ${label}`, got);
+    if (lan) await shot(p, `lan-${lan}-home`);
+    await p.close();
+  }
+  // 저장된 언어보다 lan 우선
+  {
+    const p = await ctx.newPage();
+    await p.goto(`${BASE}/`); await p.evaluate(() => localStorage.setItem("vton.lang", "es"));
+    await p.goto(fromMap("ja")); await p.waitForTimeout(400);
+    note(await langOf(p) === "ja", "저장된 언어(es)보다 lan=ja 우선", await langOf(p));
+    // 앱 안 이동(장면 → 셀카 단계)·새로고침에도 유지
+    await p.locator("a[href^='/v/']").first().click();
+    await p.waitForURL(/\/v\//); await p.waitForTimeout(400);
+    const inApp = await langOf(p);
+    await p.reload(); await p.waitForTimeout(400);
+    const afterReload = await langOf(p);
+    note(inApp === "ja" && afterReload === "ja", "lan=ja 앱 안 이동·새로고침에도 유지", `${inApp} / ${afterReload}`);
+    // 사용자가 시트로 바꾸면 새로고침해도 바꾼 언어
+    await p.locator(".lang-btn").click(); await p.waitForTimeout(400);
+    await p.locator('.sheet .opt[lang="en"]').click();
+    await p.reload(); await p.waitForTimeout(400);
+    note(await langOf(p) === "en", "lan으로 연 뒤 직접 바꾼 언어(en)가 새로고침에도 유지", await langOf(p));
+    await p.close();
+  }
+  await ctx.close();
+  // 지도를 거치지 않은 직접 접속은 지금처럼 휴대폰 언어
+  {
+    const c = await newCtx(browser, { locale: "ja-JP" });
+    await c.addInitScript(() => { Object.defineProperty(navigator, "languages", { get: () => ["ja-JP"] }); });
+    const p = await c.newPage(); await p.goto(`${BASE}/`); await p.waitForTimeout(400);
+    note(await langOf(p) === "ja", "직접 접속(lan·return 없음)은 휴대폰 언어 유지", await langOf(p));
+    await c.close();
+  }
+  // 지도가 return 주소를 인코딩하지 않고 끝에 &lan=en 을 붙여도: 영어로 열리고, 뒤로가기 주소에 lan이 섞이지 않는다
+  {
+    const c = await newCtx(browser); const p = await c.newPage();
+    await p.goto(`${BASE}/?return=${MAP}&lan=en`); await p.waitForTimeout(400);
+    const href = await p.locator("header .map-btn").getAttribute("href").catch(() => null);
+    note(await langOf(p) === "en" && href === MAP, "인코딩 안 된 return + &lan=en", `${await langOf(p)} ${href}`);
+    await c.close();
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required", ...(hasFfmpeg ? [`--use-file-for-fake-video-capture=${FACE_CAM}`] : [])] });
   const only = process.argv[2];
   if (only === "closed") await closedPaths(browser).catch((e) => note(false, "잠금 예외", e.message.split("\n")[0]));
   if (!only || only === "flow") for (const l of ALL) await fullFlow(browser, l).catch((e) => note(false, `${l} 전체 흐름 예외`, e.message.split("\n")[0]));
   if (!only || only === "lang") await langPaths(browser).catch((e) => note(false, "언어 예외", e.message.split("\n")[0]));
+  if (!only || only === "lan") await lanPaths(browser).catch((e) => note(false, "지도 lan 예외", e.message.split("\n")[0]));
   if (!only || only === "fail") await failurePaths(browser).catch((e) => note(false, "실패 경로 예외", e.message.split("\n")[0]));
   if (!only || only === "resume") await resumePaths(browser).catch((e) => note(false, "이어보기 예외", e.message.split("\n")[0]));
   if (!only || only === "return") await returnPaths(browser).catch((e) => note(false, "지도 버튼 예외", e.message.split("\n")[0]));
