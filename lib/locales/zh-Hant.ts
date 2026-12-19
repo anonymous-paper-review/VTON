@@ -127,5 +127,8 @@ export default {
   "err.busy": "目前請求較多，請稍後再試。",
   "err.timeout": "等待時間過長，已停止。請重試。",
   "err.network": "網路中斷，照片未能送出。請檢查網路後重試。",
+  "help.title": "聯絡我們",
+  "help.home": "使用中如遇問題或有任何疑問，請來信聯絡我們。",
+  "help.fail": "如果問題持續，請來信告訴我們。",
   "err.generic": "影片製作失敗，請稍後再試。",
 } satisfies Record<MsgKey, string>;

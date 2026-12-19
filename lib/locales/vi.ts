@@ -127,5 +127,8 @@ export default {
   "err.busy": "Hiện đang có quá nhiều yêu cầu. Vui lòng thử lại sau ít phút.",
   "err.timeout": "Mất quá nhiều thời gian nên đã dừng. Vui lòng thử lại.",
   "err.network": "Mất kết nối nên ảnh chưa được gửi. Kiểm tra kết nối và thử lại.",
+  "help.title": "Liên hệ",
+  "help.home": "Nếu gặp sự cố hoặc có thắc mắc, vui lòng gửi email cho chúng tôi.",
+  "help.fail": "Nếu sự cố vẫn tiếp diễn, vui lòng gửi email cho chúng tôi.",
   "err.generic": "Không tạo được video. Vui lòng thử lại sau ít phút.",
 } satisfies Record<MsgKey, string>;

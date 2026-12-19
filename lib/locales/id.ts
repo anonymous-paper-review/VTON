@@ -127,5 +127,8 @@ export default {
   "err.busy": "Sedang sangat ramai. Silakan coba lagi sebentar lagi.",
   "err.timeout": "Terlalu lama sehingga dihentikan. Silakan coba lagi.",
   "err.network": "Koneksi terputus dan foto belum terkirim. Periksa koneksi lalu coba lagi.",
+  "help.title": "Kontak",
+  "help.home": "Jika ada kendala atau pertanyaan, silakan hubungi kami lewat email.",
+  "help.fail": "Jika masalah berlanjut, silakan beri tahu kami lewat email.",
   "err.generic": "Video gagal dibuat. Silakan coba lagi sebentar lagi.",
 } satisfies Record<MsgKey, string>;

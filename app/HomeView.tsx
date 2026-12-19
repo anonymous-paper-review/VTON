@@ -7,6 +7,7 @@ import { GROUPS, type Group, type Video } from "@/lib/videos";
 import { LangSwitch, useLang } from "./LangProvider";
 import { Back, Chevron, Clock, Compass, Pin } from "./icons";
 import { goBackToMap, readReturnUrl } from "@/lib/returnTo";
+import { SUPPORT_EMAIL } from "@/lib/i18n";
 
 /** 헤더 56 · ← + 가운데 제목 + 언어. back: 링크(href) 또는 화면 안 이전 단계(onClick). 없으면 왼쪽은 빈칸. */
 /** 왼쪽 칸: ← (back) 이 있으면 ←, 없으면 left(예: 지도로 돌아가기), 그것도 없으면 빈칸 */
@@ -125,6 +126,22 @@ export default function HomeView({ videos }: { videos: Video[] }) {
           </li>
         ))}
       </ul>
+
+      <div className="band" />
+      <footer className="help">
+        <h2>{t("help.title")}</h2>
+        <p>{t("help.home")}</p>
+        <MailLink subject={t("app.name")} />
+      </footer>
     </div>
+  );
+}
+
+/** 문의 메일 링크. 아랍어 화면에서도 주소는 왼쪽→오른쪽으로 보인다 */
+export function MailLink({ subject }: { subject: string }) {
+  return (
+    <a className="mail" href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}`} dir="ltr">
+      {SUPPORT_EMAIL}
+    </a>
   );
 }

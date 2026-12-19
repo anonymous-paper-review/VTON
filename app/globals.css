@@ -264,6 +264,13 @@ button.chip[aria-selected="true"], button.chip[aria-pressed="true"] { background
 .empty .circle svg { width: 48px; height: 48px; }
 .empty h1 { font: var(--head-l); margin-top: var(--sp-6); }
 .empty p { font: var(--label); color: var(--text-secondary); margin-top: var(--sp-2); max-width: 32ch; }
+/* 문의 안내: 홈 맨 아래, 실패 화면 */
+.help { padding: var(--sp-6) var(--page-x) calc(var(--sp-6) + var(--safe-b)); }
+.help h2 { font: var(--head-s); }
+.help p { font: var(--label); color: var(--text-secondary); margin-top: var(--sp-2); }
+.mail { display: inline-block; margin-top: var(--sp-2); font: var(--label); font-weight: 600; color: var(--text-brand); text-decoration: underline; text-underline-offset: 3px; word-break: break-all; }
+.empty p.help-line { margin-top: var(--sp-4); color: var(--text-tertiary); }
+.empty p.help-line .mail { margin-top: var(--sp-1); }
 .empty + .foot { margin-top: var(--sp-6); }
 
 /* ── 완성 (말차 = 성취) ───────────────────────────────────── */
