@@ -254,10 +254,21 @@ const dict = {
   "err.busy": { ko: "지금 요청이 몰려 있어요. 잠시 뒤 다시 시도해 주세요.", zh: "目前请求较多，请稍后再试。", en: "We're very busy right now. Please try again shortly.", ja: "ただいま混み合っています。しばらくしてから再度お試しください。" },
   "err.timeout": { ko: "너무 오래 걸려서 멈췄어요. 다시 시도해 주세요.", zh: "等待时间过长，已停止。请重试。", en: "It took too long, so we stopped. Please try again.", ja: "時間がかかりすぎたため停止しました。もう一度お試しください。" },
   "err.network": { ko: "인터넷 연결이 끊겨 사진을 보내지 못했어요. 연결을 확인하고 다시 시도해 주세요.", zh: "网络中断，照片未能发送。请检查网络后重试。", en: "Your connection dropped and the photo wasn't sent. Check your connection and try again.", ja: "接続が切れて写真を送れませんでした。接続を確認してもう一度お試しください。" },
+  "help.title": { ko: "문의", zh: "联系我们", en: "Contact", ja: "お問い合わせ" },
+  "help.home": {
+    ko: "이용 중 문제가 생기거나 궁금한 점이 있으면 메일로 연락해 주세요.",
+    zh: "使用中如遇问题或有任何疑问，请发邮件联系我们。",
+    en: "If something goes wrong or you have a question, please email us.",
+    ja: "ご利用中に問題が起きたり、ご質問があればメールでご連絡ください。",
+  },
+  "help.fail": { ko: "문제가 계속되면 메일로 알려 주세요.", zh: "如果问题持续，请发邮件告诉我们。", en: "If the problem continues, please email us.", ja: "問題が続く場合はメールでお知らせください。" },
   "err.generic": { ko: "영상을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.", zh: "视频生成失败，请稍后再试。", en: "Couldn't make the video. Please try again shortly.", ja: "映像を作成できませんでした。しばらくしてから再度お試しください。" },
 } satisfies Record<string, Record<BaseLang, string>>;
 
 export type MsgKey = keyof typeof dict;
+
+/** 문의 메일. 홈 아래쪽과 실패 화면에 보인다 */
+export const SUPPORT_EMAIL = "support@talestudio.art";
 
 const extra: Record<Exclude<Lang, BaseLang>, Record<MsgKey, string>> = { "zh-Hant": zhHant, vi, th, id, es, ar };
 

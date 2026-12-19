@@ -127,5 +127,8 @@ export default {
   "err.busy": "Ahora mismo hay mucha demanda. Inténtalo de nuevo en un momento.",
   "err.timeout": "Tardó demasiado y se detuvo. Inténtalo de nuevo.",
   "err.network": "Se cortó la conexión y la foto no se envió. Revisa tu conexión e inténtalo de nuevo.",
+  "help.title": "Contacto",
+  "help.home": "Si surge algún problema o tienes alguna pregunta, escríbenos por correo.",
+  "help.fail": "Si el problema continúa, escríbenos por correo.",
   "err.generic": "No se pudo crear el vídeo. Inténtalo de nuevo en un momento.",
 } satisfies Record<MsgKey, string>;

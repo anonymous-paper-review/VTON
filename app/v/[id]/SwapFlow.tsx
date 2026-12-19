@@ -11,7 +11,7 @@ import { isGenerationOpen } from "@/lib/open";
 import { forgetJobsFor, latestJobFor, makeThumb, resumeUrl, saveJob } from "@/lib/myJobs";
 import { checkPhoto, preloadFaceCheck, type PhotoCheck } from "@/lib/faceCheck";
 import { track } from "@/lib/track";
-import { Frame, TopBar } from "../../HomeView";
+import { Frame, MailLink, TopBar } from "../../HomeView";
 import { useLang, useToast } from "../../LangProvider";
 import { Chevron, Clock, Close, Megaphone, Photo, Save, Tick } from "../../icons";
 
@@ -705,6 +705,7 @@ function WorkingStep({ videoId, videoSrc, fit, role, consentVersion, agreed, sel
           <div className="circle"><Close /></div>
           <h1>{t("work.failTitle")}</h1>
           <p>{t(errKey(error))}</p>
+          <p className="help-line">{t("help.fail")}<br /><MailLink subject={`${t("app.name")} · ${error}`} /></p>
         </div>
         <div className="foot">
           {selfies && RETRYABLE.has(error) ? (

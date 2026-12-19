@@ -1,5 +1,5 @@
 // VTON 웹앱 점검 봇. VTON_MOCK=1 로 띄운 로컬 서버(BASE)에 대고 전체 흐름과 실패 경로를 돈다.
-// 실행: VTON_MOCK=1 NEXT_PUBLIC_GENERATION_OPEN=1 npm run build && VTON_MOCK=1 npx next start -p 3100 그다음 npm run bot [flow|lan|fail|resume|return|photo|progress|selfie|couple]
+// 실행: VTON_MOCK=1 NEXT_PUBLIC_GENERATION_OPEN=1 npm run build && VTON_MOCK=1 npx next start -p 3100 그다음 npm run bot [flow|lan|fail|help|resume|return|photo|progress|selfie|couple]
 // 생성 잠금 확인: NEXT_PUBLIC_GENERATION_OPEN=0 으로 빌드·실행한 서버에 npm run bot closed (오픈 시각 2026-11-30 KST 전이면 값 없이도 잠김)
 // Playwright가 깔린 환경(클라우드 세션 등)에서 돈다. 스크린샷은 e2e/shots/
 const { chromium } = require("playwright");
@@ -51,7 +51,7 @@ async function overflow(page) {
 }
 async function rawKeys(page) {
   const txt = await page.evaluate(() => document.body.innerText);
-  return (txt.match(/\b(?:home|work|done|selfie|consent|intro|err|map|tab|step|common|lang|qr)\.[a-zA-Z.]+\b/g) || []);
+  return (txt.match(/\b(?:home|work|done|selfie|consent|intro|err|map|tab|step|common|lang|qr|help)\.[a-zA-Z.]+\b/g) || []);
 }
 async function check(page, label) {
   const o = await overflow(page);
@@ -145,8 +145,8 @@ async function untilText(page, selector, re, ms = 8000) {
   }
   return false;
 }
-async function toWorking(page, videoId = "simni-1") {
-  await page.goto(`${BASE}/v/${videoId}?lang=ko`);
+async function toWorking(page, videoId = "simni-1", lang = "ko") {
+  await page.goto(`${BASE}/v/${videoId}?lang=${lang}`);
   await page.locator(".cast .tile").first().click();
   await page.locator(".agree-all").click();
   await page.locator(".foot .btn").click();
@@ -734,6 +734,37 @@ async function lanPaths(browser) {
   }
 }
 
+// 문의 메일 안내: 홈 맨 아래(휴대폰·PC)와 실패 화면에 support 메일 링크가 보이는지
+async function helpPaths(browser) {
+  const MAIL = "mailto:support@talestudio.art";
+  for (const l of ["ko", "en", "ar"]) {
+    const c = await newCtx(browser); const p = await c.newPage();
+    await p.goto(`${BASE}/?lang=${l}`); await p.waitForSelector("footer.help .mail");
+    await p.locator("footer.help").scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
+    const href = await p.locator("footer.help .mail").getAttribute("href");
+    note(href.startsWith(MAIL) && (await check(p, `${l} 홈 문의`)), `${l} 홈 아래 문의 메일`, href);
+    await shot(p, `help-home-${l}`);
+    await c.close();
+  }
+  {
+    const c = await newCtx(browser, { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false }); const p = await c.newPage();
+    await p.goto(`${BASE}/?lang=ko`); await p.waitForSelector("footer.help .mail");
+    await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(400);
+    await shot(p, "help-home-pc");
+    await c.close();
+  }
+  for (const l of ["ko", "en"]) {
+    const c = await newCtx(browser); const p = await c.newPage();
+    await routeStatus(p, () => ({ json: { state: "failed", code: "generic" } }));
+    await toWorking(p, "simni-1", l);
+    await p.waitForSelector('.empty[role="alert"] .mail', { timeout: 20000 });
+    const href = await p.locator(".empty .mail").getAttribute("href");
+    note(href.startsWith(MAIL), `${l} 실패 화면 문의 메일`, href);
+    await shot(p, `help-fail-${l}`);
+    await c.close();
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required", ...(hasFfmpeg ? [`--use-file-for-fake-video-capture=${FACE_CAM}`] : [])] });
   const only = process.argv[2];
@@ -742,6 +773,7 @@ async function lanPaths(browser) {
   if (!only || only === "lang") await langPaths(browser).catch((e) => note(false, "언어 예외", e.message.split("\n")[0]));
   if (!only || only === "lan") await lanPaths(browser).catch((e) => note(false, "지도 lan 예외", e.message.split("\n")[0]));
   if (!only || only === "fail") await failurePaths(browser).catch((e) => note(false, "실패 경로 예외", e.message.split("\n")[0]));
+  if (!only || only === "help") await helpPaths(browser).catch((e) => note(false, "문의 안내 예외", e.message.split("\n")[0]));
   if (!only || only === "resume") await resumePaths(browser).catch((e) => note(false, "이어보기 예외", e.message.split("\n")[0]));
   if (!only || only === "return") await returnPaths(browser).catch((e) => note(false, "지도 버튼 예외", e.message.split("\n")[0]));
   if (!only || only === "photo") await photoPaths(browser).catch((e) => note(false, "사진 점검 예외", e.message.split("\n")[0]));
