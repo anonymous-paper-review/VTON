@@ -5,6 +5,8 @@ import "server-only";
 // 그래서 키는 공개용(publishable) 키로 충분하다. 환경변수가 없으면(미리보기·로컬) 아무것도 안 쌓는다.
 const URL_ = process.env.VTON_STATS_URL;
 const KEY = process.env.VTON_STATS_KEY;
+// 서버만 아는 비밀값. 있으면 통계는 vton_stats_srv 로 읽는다(공개 키만으로는 못 읽게, supabase/vton_admin_gate.sql).
+const SERVER_KEY = process.env.VTON_STATS_SERVER_KEY;
 
 export const statsEnabled = !!(URL_ && KEY);
 
@@ -86,7 +88,9 @@ export async function settlePending(pending: Stats["pending"]): Promise<boolean>
 export async function readStats(token: string, from: string, to: string): Promise<Stats | "denied" | "error"> {
   if (!statsEnabled) return process.env.VTON_MOCK === "1" && token ? (await import("./statsMock")).mockStats(from, to) : "error";
   try {
-    const r = await rpc("vton_stats", { p_token: token, p_from: from, p_to: to });
+    const r = SERVER_KEY
+      ? await rpc("vton_stats_srv", { p_server: SERVER_KEY, p_token: token, p_from: from, p_to: to })
+      : await rpc("vton_stats", { p_token: token, p_from: from, p_to: to });
     if (r.status === 401 || r.status === 403) return "denied";
     if (!r.ok) {
       const t = await r.text();
