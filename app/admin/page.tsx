@@ -3,9 +3,11 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { findVideo, type Group } from "@/lib/videos";
 import { readStats, settlePending, statsEnabled, type Stats } from "@/lib/stats";
+import { checkOtp, otpEnabled, seal, SESSION_HOURS, unseal } from "@/lib/adminAuth";
 
 // 운영 대시보드 (관광공사 성과 보고용). 앱 어디에도 링크가 없고 주소(/admin)를 직접 넣어 들어온다.
 // 로그인: 아이디 + 비밀번호. DB(vton_admin)에는 "아이디:비밀번호"의 sha256 해시만 있다.
+//   + 2단계 인증(OTP 6자리): 환경변수 VTON_ADMIN_TOTP 가 있으면 켜진다. 자세한 건 lib/adminAuth.ts.
 //   새 계정: insert into vton_admin(token_hash, note) values (encode(sha256(convert_to('아이디:비밀번호','UTF8')),'hex'), '메모');
 // 사람 수 = 서로 다른 기기 수(기기마다 만든 익명 번호). 날짜·시간은 한국 시간.
 export const metadata: Metadata = { title: "운영 대시보드", robots: { index: false, follow: false } };
@@ -22,7 +24,11 @@ async function login(form: FormData) {
   "use server";
   const id = String(form.get("id") ?? "").trim();
   const pw = String(form.get("pw") ?? "");
-  (await cookies()).set(COOKIE, `${id}:${pw}`, { httpOnly: true, secure: true, sameSite: "lax", path: "/admin", maxAge: 60 * 60 * 24 * 30 });
+  if (otpEnabled() && !checkOtp(id, String(form.get("otp") ?? ""))) {
+    await new Promise((r) => setTimeout(r, 1000)); // 번호 맞히기 시도를 느리게
+    redirect("/admin?login=fail");
+  }
+  (await cookies()).set(COOKIE, seal(`${id}:${pw}`), { httpOnly: true, secure: true, sameSite: "strict", path: "/admin", maxAge: SESSION_HOURS * 3600 });
   redirect("/admin");
 }
 async function logout() {
@@ -40,9 +46,10 @@ const FAIL: Record<string, string> = { network: "사용자 인터넷 끊김", sa
 // 사용자 쪽 원인(사용자 인터넷, 사용자가 올린 사진·입력 문제, 오픈 전 시도). 그 밖(서버 오류·시간 초과 등)은 서비스 쪽 원인으로 센다.
 const USER_SIDE = new Set(["network", "safety", "photo", "selfie", "consent", "length", "closed", "role"]);
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; login?: string }> }) {
   const sp = await searchParams;
-  const key = (await cookies()).get(COOKIE)?.value;
+  const raw = (await cookies()).get(COOKIE)?.value;
+  const key = unseal(raw) ?? undefined;
   const today = ymd(new Date());
   const from = atLeast(isDate(sp.from) ? sp.from! : KPI_START);
   const to = atLeast(isDate(sp.to) ? sp.to! : today);
@@ -51,19 +58,20 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   let stats = key ? await readStats(key, from, to) : "denied";
   // 만드는 동안 앱을 닫아 완성 기록이 없는 작업을 fal 상태로 채우고 다시 읽는다 (셀카 접수 ↔ 완성이 맞도록)
   if (typeof stats === "object" && key && (await settlePending(stats.pending))) stats = await readStats(key, from, to);
-  if (stats === "denied") return <Login wrong={!!key} />;
+  if (stats === "denied") return <Login wrong={!!key || sp.login === "fail"} otp={otpEnabled()} />;
   if (stats === "error") return <Shell><p>통계를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</p></Shell>;
   return <Dashboard s={stats} from={from} to={to} today={today} />;
 }
 
-function Login({ wrong }: { wrong: boolean }) {
+function Login({ wrong, otp }: { wrong: boolean; otp: boolean }) {
   return (
     <Shell narrow>
       <form action={login} className="login">
         <h2>관리자 로그인</h2>
-        {wrong && <p className="warn">아이디 또는 비밀번호가 맞지 않아요.</p>}
+        {wrong && <p className="warn">{otp ? "아이디, 비밀번호 또는 인증번호가 맞지 않아요." : "아이디 또는 비밀번호가 맞지 않아요."}</p>}
         <label>아이디<input name="id" autoComplete="username" required /></label>
         <label>비밀번호<input name="pw" type="password" autoComplete="current-password" required /></label>
+        {otp && <label>인증번호 (OTP 6자리)<input name="otp" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" placeholder="인증 앱의 6자리 숫자" required /></label>}
         <button className="btn">로그인</button>
       </form>
     </Shell>
