@@ -36,9 +36,9 @@ const LANG: Record<string, string> = { ko: "한국어", en: "영어", zh: "중�
 const OS: Record<string, string> = { ios: "iPhone", android: "안드로이드", other: "PC·기타" };
 const APP: Record<string, string> = { kakao: "카카오톡", naver: "네이버", meta: "인스타·페북", line: "라인", wechat: "위챗" };
 const PLACE: Record<Group, string> = { market: "화개장터", river: "섬진강", tea: "녹차밭", simni: "십리벚꽃길" };
-const FAIL: Record<string, string> = { network: "사용자 인터넷 끊김", safety: "사진 안전 검사 걸림", generic: "기타 일시 오류", timeout: "시간 초과", closed: "오픈 전 시도", photo: "사진 문제", selfie: "셀카 없음·잘못됨", consent: "동의 누락", length: "사진 용량 초과", config: "서버 설정 오류", video: "영상 정보 오류", role: "역할 선택 오류" };
+const FAIL: Record<string, string> = { network: "사용자 인터넷 끊김", safety: "사진 안전 검사 걸림", generic: "기타 일시 오류", timeout: "시간 초과", closed: "오픈 전 시도", photo: "사진 문제", selfie: "셀카 없음·잘못됨", consent: "동의 누락", length: "사진 용량 초과", config: "서버 설정 오류", video: "영상 정보 오류", role: "역할 선택 오류", limit: "요청 횟수 제한", busy: "요청 몰림" };
 // 사용자 쪽 원인(사용자 인터넷, 사용자가 올린 사진·입력 문제, 오픈 전 시도). 그 밖(서버 오류·시간 초과 등)은 서비스 쪽 원인으로 센다.
-const USER_SIDE = new Set(["network", "safety", "photo", "selfie", "consent", "length", "closed", "role"]);
+const USER_SIDE = new Set(["network", "safety", "photo", "selfie", "consent", "length", "closed", "role", "limit"]);
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
   const sp = await searchParams;

@@ -277,4 +277,5 @@ export const translate = (lang: Lang, key: MsgKey): string =>
 
 /** API가 돌려주는 오류 코드 → 문구 키 */
 export const errKey = (code: string | undefined): MsgKey =>
-  code && `err.${code}` in dict ? (`err.${code}` as MsgKey) : "err.generic";
+  // 요청 횟수 제한(limit)은 「요청이 몰려 있어요」 안내와 같게 보인다
+  code === "limit" ? "err.busy" : code && `err.${code}` in dict ? (`err.${code}` as MsgKey) : "err.generic";

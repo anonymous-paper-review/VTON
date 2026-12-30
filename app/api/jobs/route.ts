@@ -4,6 +4,7 @@ import { ENGINES, engineKey } from "@/lib/engines";
 import { falErrorCode, submitJob, willMakeSheet, type Person } from "@/lib/jobs";
 import { absoluteUrl, findVideo } from "@/lib/videos";
 import { isGenerationOpen } from "@/lib/open";
+import { takeGeneration } from "@/lib/rateLimit";
 
 const MAX_SELFIE_BYTES = 8 * 1024 * 1024;
 
@@ -41,6 +42,13 @@ export async function POST(req: Request) {
   const seconds = source?.seconds ?? video.seconds;
   if (seconds < minSeconds || seconds > maxSeconds)
     return NextResponse.json({ code: "length" }, { status: 422 });
+
+  // 요청 횟수 제한 (fal 요금 남용 방지). 검사를 모두 통과해 실제로 맡기기 직전에 센다.
+  const take = await takeGeneration(req);
+  if (!take.ok) {
+    console.warn("vton rate limited", take.why);
+    return NextResponse.json({ code: "limit" }, { status: 429 });
+  }
 
   // 동의 기록. 지금은 서버 로그에만 남긴다 (사진·개인 식별 정보는 남기지 않음).
   console.info("consent", JSON.stringify({ version: CONSENT_VERSION, agreedAt: new Date().toISOString(), items: agreed, videoId: video.id, couple }));
